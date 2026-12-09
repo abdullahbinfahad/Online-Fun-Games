@@ -1,419 +1,111 @@
-console.clear();
-var Stage = /** @class */ (function () {
-  function Stage() {
-    // container
-    var _this = this;
-    this.render = function () {
-      this.renderer.render(this.scene, this.camera);
-    };
-    this.add = function (elem) {
-      this.scene.add(elem);
-    };
-    this.remove = function (elem) {
-      this.scene.remove(elem);
-    };
-    this.container = document.getElementById("game");
-    // renderer
-    this.renderer = new THREE.WebGLRenderer({
-      antialias: true,
-      alpha: false,
-    });
-    this.renderer.setSize(window.innerWidth, window.innerHeight);
-    this.renderer.setClearColor("#D0CBC7", 1);
-    this.container.appendChild(this.renderer.domElement);
-    // scene
-    this.scene = new THREE.Scene();
-    // camera
-    var aspect = window.innerWidth / window.innerHeight;
-    var d = 20;
-    this.camera = new THREE.OrthographicCamera(
-      -d * aspect,
-      d * aspect,
-      d,
-      -d,
-      -100,
-      1000
-    );
-    this.camera.position.x = 2;
-    this.camera.position.y = 2;
-    this.camera.position.z = 2;
-    this.camera.lookAt(new THREE.Vector3(0, 0, 0));
-    //light
-    this.light = new THREE.DirectionalLight(0xffffff, 0.5);
-    this.light.position.set(0, 499, 0);
-    this.scene.add(this.light);
-    this.softLight = new THREE.AmbientLight(0xffffff, 0.4);
-    this.scene.add(this.softLight);
-    window.addEventListener("resize", function () {
-      return _this.onResize();
-    });
-    this.onResize();
+(() => {
+  "use strict";
+  const ZONES = [
+    ["🌳 Ground", "#7dd3fc", "#e0f2fe"], ["☁️ Clouds", "#38bdf8", "#bae6fd"], ["🌅 Sunset", "#f97316", "#fde68a"],
+    ["🌆 Dusk", "#7c3aed", "#f472b6"], ["🌙 Night", "#1e1b4b", "#4338ca"], ["🚀 Space", "#020617", "#1e1b4b"], ["🌌 Galaxy", "#000", "#581c87"]
+  ];
+  const BH = 26, BASE = 180;
+  const cv = document.getElementById("cv"), ctx = cv.getContext("2d"), stage = document.getElementById("stage");
+  let W, H, stack, cur, debris, combo, score, running = false, cam = 0, speed, raf, last, flash = 0, zone = 0;
+
+  AK.bar({ title: "Sky Tower", stats: [["floors", "🏢", 0], ["combo", "✨", 0], ["zone", "", ZONES[0][0]], ["best", "🏆", AK.getBest("tower")]] });
+  function resize() { const r = AK.fit(cv, ctx); W = r.w; H = r.h; }
+  window.addEventListener("resize", resize);
+  const hue = i => (200 + i * 9) % 360;
+
+  function start() {
+    stack = [{ x: 0, z: 0, w: BASE, d: BASE, y: 0, c: hue(0) }];
+    debris = []; combo = 0; score = 0; cam = 0; speed = 2.4; zone = 0;
+    spawn(); running = true; hud(); paintZone();
+    last = performance.now(); cancelAnimationFrame(raf); raf = requestAnimationFrame(loop);
   }
-  Stage.prototype.setCamera = function (y, speed) {
-    if (speed === void 0) {
-      speed = 0.3;
+  function spawn() {
+    const top = stack[stack.length - 1], axis = stack.length % 2 ? "x" : "z";
+    cur = Object.assign({}, top, { y: top.y + BH, axis, dir: 1, c: hue(stack.length) });
+    cur[axis] = -200;
+  }
+  function loop(t) {
+    raf = requestAnimationFrame(loop);
+    const dt = Math.min((t - last) / 16.67, 2.5); last = t;
+    if (running && cur) {
+      cur[cur.axis] += speed * cur.dir * dt;
+      if (Math.abs(cur[cur.axis]) > 260) { cur[cur.axis] = 260 * Math.sign(cur[cur.axis]); cur.dir *= -1; }
     }
-    TweenLite.to(this.camera.position, speed, {
-      y: y + 4,
-      ease: Power1.easeInOut,
-    });
-    TweenLite.to(this.camera.lookAt, speed, { y: y, ease: Power1.easeInOut });
-  };
-  Stage.prototype.onResize = function () {
-    var viewSize = 30;
-    this.renderer.setSize(window.innerWidth, window.innerHeight);
-    this.camera.left = window.innerWidth / -viewSize;
-    this.camera.right = window.innerWidth / viewSize;
-    this.camera.top = window.innerHeight / viewSize;
-    this.camera.bottom = window.innerHeight / -viewSize;
-    this.camera.updateProjectionMatrix();
-  };
-  return Stage;
-})();
-var Block = /** @class */ (function () {
-  function Block(block) {
-    // set size and position
-    this.STATES = { ACTIVE: "active", STOPPED: "stopped", MISSED: "missed" };
-    this.MOVE_AMOUNT = 12;
-    this.dimension = { width: 0, height: 0, depth: 0 };
-    this.position = { x: 0, y: 0, z: 0 };
-    this.targetBlock = block;
-    this.index = (this.targetBlock ? this.targetBlock.index : 0) + 1;
-    this.workingPlane = this.index % 2 ? "x" : "z";
-    this.workingDimension = this.index % 2 ? "width" : "depth";
-    // set the dimensions from the target block, or defaults.
-    this.dimension.width = this.targetBlock
-      ? this.targetBlock.dimension.width
-      : 10;
-    this.dimension.height = this.targetBlock
-      ? this.targetBlock.dimension.height
-      : 2;
-    this.dimension.depth = this.targetBlock
-      ? this.targetBlock.dimension.depth
-      : 10;
-    this.position.x = this.targetBlock ? this.targetBlock.position.x : 0;
-    this.position.y = this.dimension.height * this.index;
-    this.position.z = this.targetBlock ? this.targetBlock.position.z : 0;
-    this.colorOffset = this.targetBlock
-      ? this.targetBlock.colorOffset
-      : Math.round(Math.random() * 100);
-    // set color
-    if (!this.targetBlock) {
-      this.color = 0x333344;
+    debris.forEach(d => { d.vy += .5 * dt; d.y -= d.vy * dt; d.rot += d.vr * dt; });
+    debris = debris.filter(d => d.y > cam - 900);
+    const targetCam = Math.max(0, stack.length * BH - H * .35);
+    cam += (targetCam - cam) * .08;
+    if (flash > 0) flash -= .05 * dt;
+    draw();
+  }
+  function drop() {
+    if (!running) return;
+    const top = stack[stack.length - 1], ax = cur.axis, size = ax === "x" ? "w" : "d";
+    const delta = cur[ax] - top[ax], overlap = cur[size] - Math.abs(delta);
+    if (overlap <= 0) {
+      debris.push(Object.assign({}, cur, { vy: 0, rot: 0, vr: .02 * Math.sign(delta) }));
+      cur = null; return over();
+    }
+    if (Math.abs(delta) < 5) {
+      cur[ax] = top[ax]; combo++; flash = 1;
+      if (combo >= 3) { cur[size] = Math.min(BASE, cur[size] + 8); }
+      AK.beep(500 + Math.min(combo, 12) * 70, .12, "triangle");
+      if (combo >= 3) AK.toast(combo >= 8 ? `🌟 PERFECT x${combo}!!` : `✨ Perfect x${combo}`, 800);
+      score += 2 + combo;
     } else {
-      var offset = this.index + this.colorOffset;
-      var r = Math.sin(0.3 * offset) * 55 + 200;
-      var g = Math.sin(0.3 * offset + 2) * 55 + 200;
-      var b = Math.sin(0.3 * offset + 4) * 55 + 200;
-      this.color = new THREE.Color(r / 255, g / 255, b / 255);
+      combo = 0;
+      // chopped piece
+      const piece = Object.assign({}, cur, { vy: 0, rot: 0, vr: .01 * Math.sign(delta) });
+      piece[size] = Math.abs(delta);
+      piece[ax] = delta > 0 ? cur[ax] + overlap / 2 + 0 : cur[ax] - overlap / 2;
+      piece[ax] = delta > 0 ? top[ax] + top[size] / 2 + Math.abs(delta) / 2 : top[ax] - top[size] / 2 - Math.abs(delta) / 2;
+      debris.push(piece);
+      cur[size] = overlap; cur[ax] = top[ax] + delta / 2;
+      AK.beep(300, .06, "square", .03);
+      score += 1;
     }
-    // state
-    this.state = this.index > 1 ? this.STATES.ACTIVE : this.STATES.STOPPED;
-    // set direction
-    this.speed = -0.1 - this.index * 0.005;
-    if (this.speed < -4) this.speed = -4;
-    this.direction = this.speed;
-    // create block
-    var geometry = new THREE.BoxGeometry(
-      this.dimension.width,
-      this.dimension.height,
-      this.dimension.depth
-    );
-    geometry.applyMatrix(
-      new THREE.Matrix4().makeTranslation(
-        this.dimension.width / 2,
-        this.dimension.height / 2,
-        this.dimension.depth / 2
-      )
-    );
-    this.material = new THREE.MeshToonMaterial({
-      color: this.color,
-      shading: THREE.FlatShading,
-    });
-    this.mesh = new THREE.Mesh(geometry, this.material);
-    this.mesh.position.set(
-      this.position.x,
-      this.position.y + (this.state == this.STATES.ACTIVE ? 0 : 0),
-      this.position.z
-    );
-    if (this.state == this.STATES.ACTIVE) {
-      this.position[this.workingPlane] =
-        Math.random() > 0.5 ? -this.MOVE_AMOUNT : this.MOVE_AMOUNT;
-    }
+    delete cur.dir; stack.push(cur);
+    const floors = stack.length - 1;
+    speed = Math.min(2.4 + floors * .09, 7.5);
+    const nz = Math.min(Math.floor(floors / 10), ZONES.length - 1);
+    if (nz > zone) { zone = nz; paintZone(); AK.chord(); AK.toast(`Entering ${ZONES[zone][0]}!`, 1800); AK.award(10 + zone * 5, ZONES[zone][0]); }
+    hud(); spawn();
   }
-  Block.prototype.reverseDirection = function () {
-    this.direction = this.direction > 0 ? this.speed : Math.abs(this.speed);
-  };
-  Block.prototype.place = function () {
-    this.state = this.STATES.STOPPED;
-    var overlap =
-      this.targetBlock.dimension[this.workingDimension] -
-      Math.abs(
-        this.position[this.workingPlane] -
-          this.targetBlock.position[this.workingPlane]
-      );
-    var blocksToReturn = {
-      plane: this.workingPlane,
-      direction: this.direction,
-    };
-    if (this.dimension[this.workingDimension] - overlap < 0.3) {
-      overlap = this.dimension[this.workingDimension];
-      blocksToReturn.bonus = true;
-      this.position.x = this.targetBlock.position.x;
-      this.position.z = this.targetBlock.position.z;
-      this.dimension.width = this.targetBlock.dimension.width;
-      this.dimension.depth = this.targetBlock.dimension.depth;
-    }
-    if (overlap > 0) {
-      var choppedDimensions = {
-        width: this.dimension.width,
-        height: this.dimension.height,
-        depth: this.dimension.depth,
-      };
-      choppedDimensions[this.workingDimension] -= overlap;
-      this.dimension[this.workingDimension] = overlap;
-      var placedGeometry = new THREE.BoxGeometry(
-        this.dimension.width,
-        this.dimension.height,
-        this.dimension.depth
-      );
-      placedGeometry.applyMatrix(
-        new THREE.Matrix4().makeTranslation(
-          this.dimension.width / 2,
-          this.dimension.height / 2,
-          this.dimension.depth / 2
-        )
-      );
-      var placedMesh = new THREE.Mesh(placedGeometry, this.material);
-      var choppedGeometry = new THREE.BoxGeometry(
-        choppedDimensions.width,
-        choppedDimensions.height,
-        choppedDimensions.depth
-      );
-      choppedGeometry.applyMatrix(
-        new THREE.Matrix4().makeTranslation(
-          choppedDimensions.width / 2,
-          choppedDimensions.height / 2,
-          choppedDimensions.depth / 2
-        )
-      );
-      var choppedMesh = new THREE.Mesh(choppedGeometry, this.material);
-      var choppedPosition = {
-        x: this.position.x,
-        y: this.position.y,
-        z: this.position.z,
-      };
-      if (
-        this.position[this.workingPlane] <
-        this.targetBlock.position[this.workingPlane]
-      ) {
-        this.position[this.workingPlane] = this.targetBlock.position[
-          this.workingPlane
-        ];
-      } else {
-        choppedPosition[this.workingPlane] += overlap;
-      }
-      placedMesh.position.set(
-        this.position.x,
-        this.position.y,
-        this.position.z
-      );
-      choppedMesh.position.set(
-        choppedPosition.x,
-        choppedPosition.y,
-        choppedPosition.z
-      );
-      blocksToReturn.placed = placedMesh;
-      if (!blocksToReturn.bonus) blocksToReturn.chopped = choppedMesh;
-    } else {
-      this.state = this.STATES.MISSED;
-    }
-    this.dimension[this.workingDimension] = overlap;
-    return blocksToReturn;
-  };
-  Block.prototype.tick = function () {
-    if (this.state == this.STATES.ACTIVE) {
-      var value = this.position[this.workingPlane];
-      if (value > this.MOVE_AMOUNT || value < -this.MOVE_AMOUNT)
-        this.reverseDirection();
-      this.position[this.workingPlane] += this.direction;
-      this.mesh.position[this.workingPlane] = this.position[this.workingPlane];
-    }
-  };
-  return Block;
-})();
-var Game = /** @class */ (function () {
-  function Game() {
-    var _this = this;
-    this.STATES = {
-      LOADING: "loading",
-      PLAYING: "playing",
-      READY: "ready",
-      ENDED: "ended",
-      RESETTING: "resetting",
-    };
-    this.blocks = [];
-    this.state = this.STATES.LOADING;
-    this.stage = new Stage();
-    this.mainContainer = document.getElementById("container");
-    this.scoreContainer = document.getElementById("score");
-    this.startButton = document.getElementById("start-button");
-    this.instructions = document.getElementById("instructions");
-    this.scoreContainer.innerHTML = "0";
-    this.newBlocks = new THREE.Group();
-    this.placedBlocks = new THREE.Group();
-    this.choppedBlocks = new THREE.Group();
-    this.stage.add(this.newBlocks);
-    this.stage.add(this.placedBlocks);
-    this.stage.add(this.choppedBlocks);
-    this.addBlock();
-    this.tick();
-    this.updateState(this.STATES.READY);
-    document.addEventListener("keydown", function (e) {
-      if (e.keyCode == 32) _this.onAction();
-    });
-    document.addEventListener("click", function (e) {
-      _this.onAction();
-    });
-    document.addEventListener("touchstart", function (e) {
-      e.preventDefault();
-      // this.onAction();
-      // ☝️ this triggers after click on android so you
-      // insta-lose, will figure it out later.
-    });
+  function over() {
+    running = false; AK.buzz();
+    const floors = stack.length - 1, b = AK.best("tower", floors);
+    AK.award(floors * 1.5, "tower");
+    setTimeout(() => AK.show({ icon: "🏗️", title: b.isNew ? "New record tower!" : "Tower complete", html: `<b>${floors}</b> floors · reached ${ZONES[zone][0]} · best <b>${b.best}</b>`, buttons: [{ label: "↻ Build again", onClick: start }] }), 700);
+    hud();
   }
-  Game.prototype.updateState = function (newState) {
-    for (var key in this.STATES)
-      this.mainContainer.classList.remove(this.STATES[key]);
-    this.mainContainer.classList.add(newState);
-    this.state = newState;
-  };
-  Game.prototype.onAction = function () {
-    switch (this.state) {
-      case this.STATES.READY:
-        this.startGame();
-        break;
-      case this.STATES.PLAYING:
-        this.placeBlock();
-        break;
-      case this.STATES.ENDED:
-        this.restartGame();
-        break;
-    }
-  };
-  Game.prototype.startGame = function () {
-    if (this.state != this.STATES.PLAYING) {
-      this.scoreContainer.innerHTML = "0";
-      this.updateState(this.STATES.PLAYING);
-      this.addBlock();
-    }
-  };
-  Game.prototype.restartGame = function () {
-    var _this = this;
-    this.updateState(this.STATES.RESETTING);
-    var oldBlocks = this.placedBlocks.children;
-    var removeSpeed = 0.2;
-    var delayAmount = 0.02;
-    var _loop_1 = function (i) {
-      TweenLite.to(oldBlocks[i].scale, removeSpeed, {
-        x: 0,
-        y: 0,
-        z: 0,
-        delay: (oldBlocks.length - i) * delayAmount,
-        ease: Power1.easeIn,
-        onComplete: function () {
-          return _this.placedBlocks.remove(oldBlocks[i]);
-        },
-      });
-      TweenLite.to(oldBlocks[i].rotation, removeSpeed, {
-        y: 0.5,
-        delay: (oldBlocks.length - i) * delayAmount,
-        ease: Power1.easeIn,
-      });
-    };
-    for (var i = 0; i < oldBlocks.length; i++) {
-      _loop_1(i);
-    }
-    var cameraMoveSpeed = removeSpeed * 2 + oldBlocks.length * delayAmount;
-    this.stage.setCamera(2, cameraMoveSpeed);
-    var countdown = { value: this.blocks.length - 1 };
-    TweenLite.to(countdown, cameraMoveSpeed, {
-      value: 0,
-      onUpdate: function () {
-        _this.scoreContainer.innerHTML = String(Math.round(countdown.value));
-      },
-    });
-    this.blocks = this.blocks.slice(0, 1);
-    setTimeout(function () {
-      _this.startGame();
-    }, cameraMoveSpeed * 1000);
-  };
-  Game.prototype.placeBlock = function () {
-    var _this = this;
-    var currentBlock = this.blocks[this.blocks.length - 1];
-    var newBlocks = currentBlock.place();
-    this.newBlocks.remove(currentBlock.mesh);
-    if (newBlocks.placed) this.placedBlocks.add(newBlocks.placed);
-    if (newBlocks.chopped) {
-      this.choppedBlocks.add(newBlocks.chopped);
-      var positionParams = {
-        y: "-=30",
-        ease: Power1.easeIn,
-        onComplete: function () {
-          return _this.choppedBlocks.remove(newBlocks.chopped);
-        },
-      };
-      var rotateRandomness = 10;
-      var rotationParams = {
-        delay: 0.05,
-        x:
-          newBlocks.plane == "z"
-            ? Math.random() * rotateRandomness - rotateRandomness / 2
-            : 0.1,
-        z:
-          newBlocks.plane == "x"
-            ? Math.random() * rotateRandomness - rotateRandomness / 2
-            : 0.1,
-        y: Math.random() * 0.1,
-      };
-      if (
-        newBlocks.chopped.position[newBlocks.plane] >
-        newBlocks.placed.position[newBlocks.plane]
-      ) {
-        positionParams[newBlocks.plane] =
-          "+=" + 40 * Math.abs(newBlocks.direction);
-      } else {
-        positionParams[newBlocks.plane] =
-          "-=" + 40 * Math.abs(newBlocks.direction);
-      }
-      TweenLite.to(newBlocks.chopped.position, 1, positionParams);
-      TweenLite.to(newBlocks.chopped.rotation, 1, rotationParams);
-    }
-    this.addBlock();
-  };
-  Game.prototype.addBlock = function () {
-    var lastBlock = this.blocks[this.blocks.length - 1];
-    if (lastBlock && lastBlock.state == lastBlock.STATES.MISSED) {
-      return this.endGame();
-    }
-    this.scoreContainer.innerHTML = String(this.blocks.length - 1);
-    var newKidOnTheBlock = new Block(lastBlock);
-    this.newBlocks.add(newKidOnTheBlock.mesh);
-    this.blocks.push(newKidOnTheBlock);
-    this.stage.setCamera(this.blocks.length * 2);
-    if (this.blocks.length >= 5) this.instructions.classList.add("hide");
-  };
-  Game.prototype.endGame = function () {
-    this.updateState(this.STATES.ENDED);
-  };
-  Game.prototype.tick = function () {
-    var _this = this;
-    this.blocks[this.blocks.length - 1].tick();
-    this.stage.render();
-    requestAnimationFrame(function () {
-      _this.tick();
-    });
-  };
-  return Game;
+  function paintZone() { const z = ZONES[zone]; stage.style.background = `linear-gradient(180deg, ${z[1]}, ${z[2]})`; }
+  function hud() { const f = stack ? stack.length - 1 : 0; AK.set("floors", f, true); AK.set("combo", combo); AK.set("zone", ZONES[zone][0]); AK.set("best", Math.max(AK.getBest("tower"), f)); }
+
+  // isometric drawing
+  const K = () => Math.min(W, H) / 520;
+  function proj(x, y, z) { const k = K(); return [W / 2 + (x - z) * .866 * k, H * .62 + ((x + z) * .5 - (y - cam)) * k]; }
+  function box(b, alpha = 1) {
+    const x0 = b.x - b.w / 2, x1 = b.x + b.w / 2, z0 = b.z - b.d / 2, z1 = b.z + b.d / 2, y0 = b.y, y1 = b.y + BH;
+    const P = (x, y, z) => proj(x, y, z);
+    const face = (pts, l) => { ctx.fillStyle = `hsla(${b.c}, 70%, ${l}%, ${alpha})`; ctx.beginPath(); pts.forEach(([x, y], i) => i ? ctx.lineTo(x, y) : ctx.moveTo(x, y)); ctx.closePath(); ctx.fill(); };
+    face([P(x0, y1, z0), P(x1, y1, z0), P(x1, y1, z1), P(x0, y1, z1)], 66);   // top
+    face([P(x0, y0, z1), P(x1, y0, z1), P(x1, y1, z1), P(x0, y1, z1)], 50);   // front-left (z1)
+    face([P(x1, y0, z0), P(x1, y0, z1), P(x1, y1, z1), P(x1, y1, z0)], 40);   // front-right (x1)
+  }
+  function draw() {
+    ctx.clearRect(0, 0, W, H);
+    if (zone >= 4) { ctx.fillStyle = "rgba(255,255,255,.7)"; for (let i = 0; i < 40; i++) { const x = (i * 97) % W, y = (i * 53 + cam * .2) % H; ctx.fillRect(x, y, 1.5, 1.5); } }
+    if (!stack) return;
+    const from = Math.max(0, stack.length - 40);
+    for (let i = from; i < stack.length; i++) box(stack[i]);
+    if (flash > 0 && stack.length > 1) { const t = stack[stack.length - 1]; ctx.globalCompositeOperation = "lighter"; box(Object.assign({}, t, { c: 60 }), flash * .5); ctx.globalCompositeOperation = "source-over"; }
+    if (cur) box(cur);
+    debris.forEach(d => box(d, .9));
+    ctx.fillStyle = "rgba(255,255,255,.9)"; ctx.font = `800 ${Math.round(H * .09)}px system-ui`; ctx.textAlign = "center";
+    ctx.fillText(stack.length - 1, W / 2, H * .14);
+  }
+  stage.addEventListener("pointerdown", e => { e.preventDefault(); if (!AK.isShown()) drop(); });
+  document.addEventListener("keydown", e => { if (e.key === " " || e.key === "Enter") { e.preventDefault(); if (!AK.isShown()) drop(); } });
+  resize(); hud();
+  AK.show({ icon: "🏗️", title: "Sky Tower Builder", html: "Stack blocks as high as you can! Every 10 floors you reach a new zone — from the ground all the way to the galaxy. Perfect drops build combos and grow your block back.", buttons: [{ label: "▶ Build", onClick: start }] });
 })();
-var game = new Game();

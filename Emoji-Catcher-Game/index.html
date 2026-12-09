@@ -1,42 +1,23 @@
-<html lang="en">
-  <head>
-    <meta charset="UTF-8" />
-    <meta http-equiv="X-UA-Compatible" content="IE=edge" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Emoji Catcher Game</title>
-
-
-   
-    <link rel="stylesheet" href="style.css" />
-  </head>
-  <body>
-    <div class="scores-container">
-      <div class="total-score">
-        <h2>Your Score:</h2>
-        <h2 id="score">0</h2>
-      </div>
-
-      <div class="time">
-        <h2>Time left:</h2>
-        <h2 id="time-left">60</h2>
-      </div>
-    </div>
-
-    <div class="grid-container">
-      <div class="grid">
-        <div class="square" id="1"></div>
-        <div class="square" id="2"></div>
-        <div class="square" id="3"></div>
-        <div class="square" id="4"></div>
-        <div class="square" id="5"></div>
-        <div class="square" id="6"></div>
-        <div class="square" id="7"></div>
-        <div class="square" id="8"></div>
-        <div class="square" id="9"></div>
-        <div class="square" id="10"></div>
-      </div>
-    </div>
-
-    <script src="app.js"></script>
-  </body>
+<!DOCTYPE html>
+<html lang="en" data-game="Emoji-Catcher-Game">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="theme-color" content="#1a1005">
+  <title>Emoji Blitz Catcher</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🎮</text></svg>">
+  <link rel="stylesheet" href="../assets/arcade.css">
+  <link rel="stylesheet" href="style.css">
+  <style>:root{--g1:#facc15;--g2:#f97316;--bg:#1a1005;--w:520px}</style>
+</head>
+<body class="noselect">
+  <div class="app full">
+    <div id="bar"></div>
+    <div class="target glass"><span>Catch only</span><b id="target">😎</b><div class="meter"><i id="timeBar"></i></div></div>
+    <div class="fitbox"><div class="fit grid glass" id="grid" data-aspect="1"></div></div>
+    <p class="hint">Tap the target emoji as fast as you can · wrong emoji = lose a ❤️ · ❄️ freezes time · the target changes as you level up!</p>
+  </div>
+  <script src="../assets/arcade.js"></script>
+  <script src="script.js"></script>
+</body>
 </html>

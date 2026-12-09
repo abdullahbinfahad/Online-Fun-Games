@@ -1,22 +1,23 @@
-<html lang="en">
-  <head>
-    <meta charset="UTF-8" />
-    <meta http-equiv="X-UA-Compatible" content="IE=edge" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title> Typing Challenge</title>
-
-  
-
-    <link rel="icon" href="https://i.ibb.co/M6KTWnf/pic.jpg">
-    <link rel="stylesheet" href="style.css" />
-  </head>
-  <body>
-    <div class="container">
-      <div class="main"></div>
-      <textarea name="words" class="typingArea"></textarea>
-      <br />
-      <button class="btn">Start</button>
-    </div>
-    <script src="app.js"></script>
-  </body>
+<!DOCTYPE html>
+<html lang="en" data-game="Typing-Game">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="theme-color" content="#04121a">
+  <title>Typing Dojo Master</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🎮</text></svg>">
+  <link rel="stylesheet" href="../assets/arcade.css">
+  <link rel="stylesheet" href="style.css">
+  <style>:root{--g1:#0f766e;--g2:#6366f1;--bg:#04121a;--w:760px}</style>
+</head>
+<body class="noselect">
+  <div class="app full">
+    <div id="bar"></div>
+    <div class="stage" id="stage"><div class="ground"></div></div>
+    <input class="type glass" id="inp" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" placeholder="Type the falling words…" aria-label="Type here">
+    <p class="hint">Type a word to destroy it before it lands · ⭐ bonus · ❄️ freeze · 💣 clears the screen</p>
+  </div>
+  <script src="../assets/arcade.js"></script>
+  <script src="script.js"></script>
+</body>
 </html>

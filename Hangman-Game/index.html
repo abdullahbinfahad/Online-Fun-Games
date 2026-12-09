@@ -1,52 +1,43 @@
 <!DOCTYPE html>
-<html lang="en">
-  <head>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <link rel="stylesheet" href="style.css" />
-    <title>Hangman</title>
-
-
-    <link rel="icon" href="https://i.ibb.co/M6KTWnf/pic.jpg" />
-  </head>
-  <body>
-    <h1>Hangman</h1>
-    <p>Find the hidden word - Press a letter</p>
-    <div class="game-container">
-      <svg height="250" width="200" class="figure-container">
-        <!-- rod -->
-        <line x1="60" y1="20" x2="140" y2="20" />
-        <line x1="140" y1="20" x2="140" y2="50" />
-        <line x1="60" y1="20" x2="60" y2="230" />
-        <line x1="20" y1="230" x2="100" y2="230" />
-        <!-- head -->
-        <circle cx="140" cy="70" r="20" class="figure-part" />
-        <!-- body -->
-        <line x1="140" y1="90" x2="140" y2="150" class="figure-part" />
-        <!-- arms -->
-        <line x1="140" y1="120" x2="120" y2="100" class="figure-part" />
-        <line x1="140" y1="120" x2="160" y2="100" class="figure-part" />
-        <!-- legs -->
-        <line x1="140" y1="150" x2="120" y2="180" class="figure-part" />
-        <line x1="140" y1="150" x2="160" y2="180" class="figure-part" />
+<html lang="en" data-game="Hangman-Game">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="theme-color" content="#120d08">
+  <title>Hangman Ultimate</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🎮</text></svg>">
+  <link rel="stylesheet" href="../assets/arcade.css">
+  <link rel="stylesheet" href="style.css">
+  <style>:root{--g1:#78716c;--g2:#f59e0b;--bg:#120d08;--w:760px}</style>
+</head>
+<body class="noselect">
+  <div class="app">
+    <div id="bar"></div>
+    <div class="row"><div id="catSeg"></div></div>
+    <div class="top glass">
+      <svg viewBox="0 0 200 200" class="gallows" id="svg" aria-hidden="true">
+        <g stroke="#fff" stroke-width="6" stroke-linecap="round" fill="none" opacity=".85">
+          <path d="M20 190 H120 M50 190 V20 H130 V40"/>
+        </g>
+        <g stroke="#fde047" stroke-width="6" stroke-linecap="round" fill="none" id="man">
+          <circle cx="130" cy="58" r="18" class="p"/>
+          <path d="M130 76 V125" class="p"/>
+          <path d="M130 90 L108 110" class="p"/>
+          <path d="M130 90 L152 110" class="p"/>
+          <path d="M130 125 L112 158" class="p"/>
+          <path d="M130 125 L148 158" class="p"/>
+        </g>
       </svg>
-      <div class="wrong-letters-container">
-        <div id="wrong-letters"></div>
-      </div>
-      <div class="word" id="word"></div>
-    </div>
-    <!-- Popup -->
-    <div class="popup-container" id="popup-container">
-      <div class="popup">
-        <h2 id="final-message"></h2>
-        <h3 id="final-message-reveal-word"></h3>
-        <button id="play-button">Play Again</button>
+      <div class="side">
+        <div class="cat" id="cat">Category</div>
+        <div class="word" id="word"></div>
+        <div class="lives" id="lives"></div>
+        <button class="btn small ghost" id="hintBtn">💡 Hint (−20 pts)</button>
       </div>
     </div>
-    <!-- Notification -->
-    <div class="notification-container" id="notification-container">
-      <p>You have already entered this letter</p>
-    </div>
-    <script src="script.js"></script>
-  </body>
+    <div class="kb" id="kb"></div>
+  </div>
+  <script src="../assets/arcade.js"></script>
+  <script src="script.js"></script>
+</body>
 </html>

@@ -1,33 +1,24 @@
 <!DOCTYPE html>
-<html lang="en">
-  <head>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title> Simon Says Game</title>
-    <link rel="stylesheet" href="style.css" />
-    <script src="script.js" defer></script>
-    
-  </head>
-  <body>
-    <h1>Simon Says Game</h1>
-    <div id="game-container">
-      <div class="color-btn" id="green"></div>
-      <div class="color-btn" id="red"></div>
-      <div class="color-btn" id="yellow"></div>
-      <div class="color-btn" id="blue"></div>
-    </div>
-    <div id="game-status">
-      <p class="my-text" id="sequence" style="display: none;">
-        Current Sequence: <span id="sequence-display">-</span>
-      </p>
-      <p class="my-text" id="clicks" style="display: none;">
-        Click Count: <span id="click-count">0</span>
-      </p>
-      <p class="my-text" id="status" style="display: none;">
-        Game Status: <span id="status">Waiting...</span>
-      </p>
-    </div>
-    <button id="start-btn">Start Game</button>
-    <p id="level-message" style="display: none;"></p>
-  </body>
+<html lang="en" data-game="Simon-Says-Game">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="theme-color" content="#050d18">
+  <title>Simon's Neon Challenge</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🎮</text></svg>">
+  <link rel="stylesheet" href="../assets/arcade.css">
+  <link rel="stylesheet" href="style.css">
+  <style>:root{--g1:#22c55e;--g2:#3b82f6;--bg:#050d18;--w:460px}</style>
+</head>
+<body class="noselect">
+  <div class="app full">
+    <div id="bar"></div>
+    <div class="row"><div id="modeSeg"></div></div>
+    <div class="row"><div id="padSeg"></div></div>
+    <div class="fitbox"><div class="fit simon" id="simon" data-aspect="1"><button class="core" id="core">▶<small>START</small></button></div></div>
+    <div class="status glass" id="status">Press start</div>
+  </div>
+  <script src="../assets/arcade.js"></script>
+  <script src="script.js"></script>
+</body>
 </html>

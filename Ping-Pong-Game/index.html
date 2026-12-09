@@ -1,57 +1,22 @@
 <!DOCTYPE html>
-<html>
-  <head>
-    <title>Ping Pong Game</title>
-    <!-- Add the Bootstrap CSS file -->
-    <link
-      rel="stylesheet"
-      href="https://maxcdn.bootstrapcdn.com/bootstrap/4.0.0/css/bootstrap.min.css"
-    />
-
-    
-
-    <!-- Add the Bootstrap JavaScript file -->
-
-    <link rel="stylesheet" href="style.css" />
-    <style>
-      canvas {
-        border: 1px solid black;
-      }
-    </style>
-  </head>
-  <body>
-    <div class="container">
-      <canvas id="canvas" width="600" height="400"></canvas>
-    </div>
-    <div class="button">
-      <button id="start-btn" class="btn">Start</button>
-      <button id="pause-btn" class="btn">Pause</button>
-      <button id="restart-btn" class="btn">Restart</button>
-    </div>
-    <p class="control">Control: Player Left(W and S) | Player Right(↑ and ↓)</p>
-    <!-- Add a modal element with an ID -->
-    <div class="modal" tabindex="-1" role="dialog" id="message-modal">
-      <div class="modal-dialog" role="document">
-        <div class="modal-content">
-          <div class="modal-body">
-            <h5 id="message"></h5>
-          </div>
-          <div class="modal-footer">
-            <button
-              type="button"
-              id="message-modal-close"
-              class="btn btn-secondary"
-              data-dismiss="modal"
-            >
-              Close
-            </button>
-          </div>
-        </div>
-      </div>
-    </div>
-
-    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
-    <script src="https://maxcdn.bootstrapcdn.com/bootstrap/4.0.0/js/bootstrap.min.js"></script>
-    <script src="script.js"></script>
-  </body>
+<html lang="en" data-game="Ping-Pong-Game">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="theme-color" content="#041024">
+  <title>Neon Pong Master</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🎮</text></svg>">
+  <link rel="stylesheet" href="../assets/arcade.css">
+  <link rel="stylesheet" href="style.css">
+  <style>:root{--g1:#06b6d4;--g2:#3b82f6;--bg:#041024;--w:560px}</style>
+</head>
+<body class="noselect">
+  <div class="app full">
+    <div id="bar"></div>
+    <div class="stage" id="stage"><canvas id="cv"></canvas></div>
+    <p class="hint">Move your paddle with mouse, finger or arrow keys (you are blue). First to 7 wins · hit with a moving paddle to add spin!</p>
+  </div>
+  <script src="../assets/arcade.js"></script>
+  <script src="script.js"></script>
+</body>
 </html>

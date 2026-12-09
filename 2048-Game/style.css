@@ -1,65 +1,17 @@
-body {
-  background-color: #faf8ef;
-  display: flex;
-  justify-content: center;
-  font-family: "Clear Sans", "Helvetica Neue";
+.goal { display: grid; grid-template-columns: auto auto 1fr; gap: 10px; align-items: center; padding: 10px 14px; border-radius: 16px; font-size: .9rem; }
+.goal b { font-size: 1.1rem; }
+.board { position: relative; aspect-ratio: 1; width: 100%; border-radius: 20px; padding: var(--gap); --gap: clamp(6px, 1.8cqw, 14px); touch-action: none; }
+.cells, .tiles { position: absolute; inset: var(--gap); display: grid; grid-template-columns: repeat(var(--n), 1fr); grid-template-rows: repeat(var(--n), 1fr); gap: var(--gap); }
+.cells div { border-radius: 12px; background: rgba(255,255,255,.08); }
+.tiles { display: block; }
+.tile {
+  position: absolute; width: calc((100% - (var(--n) - 1) * var(--gap)) / var(--n)); height: calc((100% - (var(--n) - 1) * var(--gap)) / var(--n));
+  border-radius: 12px; display: grid; place-items: center; font-weight: 800; color: #fff;
+  transition: transform .12s ease-out; font-size: calc(var(--fs) * var(--k, 1));
+  text-shadow: 0 2px 6px rgba(0,0,0,.25); box-shadow: 0 6px 16px rgba(0,0,0,.25), inset 0 1px 0 rgba(255,255,255,.35);
 }
-
-h1 {
-  font-size: 80px;
-  line-height: 0.7;
-  color: #776e65;
-  margin: 0px;
-}
-
-.container {
-  width: 468px;
-  margin-top: 10px;
-}
-
-.info {
-  display: flex;
-  justify-content: space-between;
-  margin-bottom: 20px;
-}
-
-.grid {
-  display: flex;
-  flex-wrap: wrap;
-  width: 456px;
-  height: 456px;
-  background-color: #bbada0;
-  border: 7px solid #bbada0;
-  border-radius: 6px;
-  margin-top: 20px;
-}
-
-.grid div {
-  width: 100px;
-  height: 100px;
-  margin: 7px;
-  border-radius: 3px;
-  background-color: #eee4da;
-  color: #afa192;
-  font-weight: bold;
-  text-align: center;
-  font-size: 60px;
-  line-height: 1.6;
-}
-
-.score-container {
-  text-align: center;
-  width: 70px;
-  height: 60px;
-  border-radius: 3px;
-  background-color: #8f7a66;
-  color: #ffffff;
-}
-
-#score {
-  font-size: 30px;
-}
-
-.score-title {
-  font-size: 16px;
-}
+.tile span { display: block; }
+.tile.new span { animation: appear .2s ease-out; }
+.tile.merged span { animation: pop .22s ease-out; }
+@keyframes appear { from { transform: scale(0); } }
+@keyframes pop { 50% { transform: scale(1.25); } }

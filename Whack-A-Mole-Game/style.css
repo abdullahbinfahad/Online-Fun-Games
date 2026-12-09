@@ -13,7 +13,7 @@ body {
   overscroll-behavior: none;
 }
 button { font: inherit; color: inherit; border: 0; background: none; cursor: pointer; }
-.app { width: min(560px, 100%); display: flex; flex-direction: column; gap: 10px; position: relative; }
+.app { width: min(100%, calc(100vh - 190px)); width: min(100%, calc(100dvh - 190px)); min-width: min(100%, 300px); display: flex; flex-direction: column; gap: 10px; position: relative; }
 .glass, .pill, .round, .panel {
   background: rgba(255,255,255,.12); border: 1px solid rgba(255,255,255,.2);
   backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
@@ -34,7 +34,7 @@ button { font: inherit; color: inherit; border: 0; background: none; cursor: poi
   background: linear-gradient(180deg, rgba(132, 204, 22, .35), rgba(77, 124, 15, .35));
   border: 1px solid rgba(255,255,255,.2);
   cursor: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='44' height='44'%3E%3Ctext y='36' font-size='36'%3E🔨%3C/text%3E%3C/svg%3E") 10 10, pointer;
-  touch-action: manipulation;
+  touch-action: manipulation; container-type: inline-size;
 }
 .hole {
   position: relative; aspect-ratio: 1; border-radius: 50%; overflow: hidden;
@@ -42,7 +42,7 @@ button { font: inherit; color: inherit; border: 0; background: none; cursor: poi
 }
 .hole .mole {
   position: absolute; left: 50%; bottom: 16%; width: 70%; height: 70%;
-  display: grid; place-items: center; font-size: clamp(2.2rem, 11vw, 3.8rem);
+  display: grid; place-items: center; font-size: clamp(2.2rem, 11vw, 3.8rem); font-size: 15cqw;
   transform: translate(-50%, 110%); transition: transform .14s ease-out;
   pointer-events: none;
   filter: drop-shadow(0 6px 6px rgba(0,0,0,.4));
@@ -74,3 +74,13 @@ button { font: inherit; color: inherit; border: 0; background: none; cursor: poi
 @keyframes up { to { transform: translateY(-50px); opacity: 0; } }
 
 @media (max-width: 380px) { .pill { padding: 6px 8px; font-size: .85rem; } }
+
+/* XP toast from the shared kit */
+.ak-toast { position: fixed; left: 50%; bottom: max(16px, env(safe-area-inset-bottom)); z-index: 60; transform: translate(-50%, 140px); padding: 9px 18px; border-radius: 999px; background: rgba(255,255,255,.92); color: #111; font-weight: 700; transition: transform .35s cubic-bezier(.2,.8,.2,1); pointer-events: none; white-space: nowrap; }
+.ak-toast.show { transform: translate(-50%, 0); }
+
+@media (max-height: 620px) {
+  .app { width: min(100%, calc(100dvh - 110px)); gap: 6px; }
+  .legend { display: none; }
+  body { padding-top: 6px; padding-bottom: 6px; }
+}

@@ -1,65 +1,18 @@
-@import url("https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;700&display=swap");
-
-body {
-  font-family: "Poppins", sans-serif;
-  background: #b9b3a9;
-  display: flex;
-  justify-content: center;
+.q { padding: 18px; border-radius: 22px; }
+.qmeta { display: flex; justify-content: space-between; font-size: .8rem; color: var(--muted); letter-spacing: 1px; margin-bottom: 8px; }
+.q h2 { font-size: clamp(1.15rem, 4.6vw, 1.5rem); line-height: 1.35; }
+.answers { display: grid; gap: 10px; }
+.answers button {
+  text-align: left; padding: 14px 16px; border-radius: 18px; font-size: 1.02rem; font-weight: 600; display: flex; gap: 12px; align-items: center;
+  background: rgba(255,255,255,.12); border: 1px solid rgba(255,255,255,.22); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
+  transition: transform .15s, background .2s; animation: slidein .35s cubic-bezier(.2,.8,.2,1) both; animation-delay: calc(var(--i) * 60ms);
 }
-
-.container {
-  width: 450px;
-  padding: 20px;
-  margin-top: 80px;
-  background-color: #fff;
-  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
-  border-radius: 20px;
-}
-
-h1 {
-  text-align: center;
-}
-h4 {
-  text-align: center;
-}
-
-.question {
-  font-weight: bold;
-  margin-bottom: 10px;
-}
-
-.options {
-  margin-bottom: 20px;
-}
-
-.option {
-  display: block;
-  margin-bottom: 10px;
-}
-
-.button {
-  display: inline-block;
-  padding: 10px 20px;
-  background-color: #428bca;
-  color: #fff;
-  border: none;
-  cursor: pointer;
-  font-size: 16px;
-  border-radius: 4px;
-  transition: background-color 0.3s;
-  margin-right: 10px;
-}
-
-.button:hover {
-  background-color: #3071a9;
-}
-
-.result {
-  text-align: center;
-  margin-top: 20px;
-  font-weight: bold;
-}
-
-.hide {
-  display: none;
-}
+@keyframes slidein { from { opacity: 0; transform: translateX(-20px); } }
+.answers button span { width: 30px; height: 30px; border-radius: 10px; background: rgba(255,255,255,.18); display: grid; place-items: center; flex: none; font-size: .85rem; }
+.answers button:hover:not(:disabled) { transform: translateX(4px); background: rgba(255,255,255,.2); }
+.answers button.right { background: rgba(74,222,128,.5); border-color: #4ade80; }
+.answers button.wrong { background: rgba(239,68,68,.45); border-color: #f87171; }
+.answers button.gone { opacity: .2; }
+.answers button:disabled { cursor: default; }
+.cats { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.cats button { padding: 14px 8px; border-radius: 16px; background: rgba(255,255,255,.12); font-weight: 700; }

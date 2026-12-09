@@ -1,24 +1,28 @@
 <!DOCTYPE html>
-<html lang="en" dir="ltr">
-  <head>
-    <meta charset="utf-8" />
-    <title>2048 Game</title>
-    <link rel="stylesheet" href="style.css" />
-    <script src="script.js" charset="utf-8"></script>
-    <link rel="icon" href="https://i.ibb.co/M6KTWnf/pic.jpg" />
-
-  </head>
-  <body>
-    <div class="container">
-      <div class="info">
-        <h1>2048</h1>
-        <div class="score-container">
-          <div class="score-title">score</div>
-          <span id="score">0</span>
-        </div>
-      </div>
-      <span id="result">Join the numbers and get to the <b>2048</b> tile!</span>
-      <div class="grid"></div>
+<html lang="en" data-game="2048-Game">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="theme-color" content="#1c0f05">
+  <title>2048 Infinity</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🎮</text></svg>">
+  <link rel="stylesheet" href="../assets/arcade.css">
+  <link rel="stylesheet" href="style.css">
+  <style>:root{--g1:#f59e0b;--g2:#ef4444;--bg:#1c0f05;--w:520px}</style>
+</head>
+<body class="noselect">
+  <div class="app full">
+    <div id="bar"></div>
+    <div class="row">
+      <div id="sizeSeg"></div>
+      <button class="btn small ghost" id="undoBtn">↶ Undo <span id="undoN">3</span></button>
+      <button class="btn small ghost" id="newBtn">↻ New</button>
     </div>
-  </body>
+    <div class="goal glass"><span>Next goal</span><b id="goal">128</b><div class="meter"><i id="goalBar"></i></div></div>
+    <div class="fitbox"><div class="fit board glass" id="board" data-aspect="1"><div class="cells" id="cells"></div><div class="tiles" id="tiles"></div></div></div>
+    <p class="hint">Swipe or use arrow keys / WASD · merge equal tiles · reach 2048 and beyond!</p>
+  </div>
+  <script src="../assets/arcade.js"></script>
+  <script src="script.js"></script>
+</body>
 </html>

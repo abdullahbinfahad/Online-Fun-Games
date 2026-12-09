@@ -14,7 +14,8 @@ body {
 }
 button { font: inherit; color: inherit; border: 0; cursor: pointer; background: none; }
 .wrapper {
-  width: min(560px, 100%, calc(100dvh - 210px));
+  width: min(100%, calc(100vh - 120px));
+  width: min(100%, calc(100dvh - 120px));
   min-width: 280px;
   display: flex; flex-direction: column; gap: 10px;
 }
@@ -66,7 +67,23 @@ canvas { display: block; width: 100%; height: 100%; background: rgba(10, 8, 30, 
 
 @media (pointer: coarse), (max-width: 800px) {
   .controls { display: grid; }
+  .wrapper { width: min(100%, calc(100dvh - 250px)); }
 }
 @media (max-width: 380px) {
   .pill { padding: 6px 8px; font-size: .85rem; }
+}
+
+/* XP toast from the shared kit */
+.ak-toast { position: fixed; left: 50%; bottom: max(16px, env(safe-area-inset-bottom)); z-index: 60; transform: translate(-50%, 140px); padding: 9px 18px; border-radius: 999px; background: rgba(255,255,255,.92); color: #111; font-weight: 700; transition: transform .35s cubic-bezier(.2,.8,.2,1); pointer-events: none; white-space: nowrap; }
+.ak-toast.show { transform: translate(-50%, 0); }
+
+/* sideways phones / short screens: board on the left, arrows on the right */
+@media (orientation: landscape) and (max-height: 620px) {
+  body { padding: 6px max(10px, env(safe-area-inset-right)) 6px max(10px, env(safe-area-inset-left)); }
+  .wrapper { width: auto; min-width: 0; display: grid; grid-template-columns: auto auto; grid-template-rows: auto auto 1fr; gap: 8px 18px; align-items: center; }
+  .top, .progress { grid-column: 1 / -1; }
+  .board-wrap { width: calc(100dvh - 92px); grid-column: 1; grid-row: 3; }
+  .controls { display: grid; grid-column: 2; grid-row: 3; grid-template-columns: repeat(3, 58px); grid-template-rows: repeat(2, 54px); }
+  .panel { padding: 12px; } .panel h1 { font-size: 1.2rem; } .panel p { font-size: .8rem; margin-bottom: 8px; } .opts { margin-bottom: 8px; } .hint { display: none; }
+  .overlay { overflow: auto; }
 }

@@ -1,24 +1,32 @@
-<!-- Reference: https://developer.mozilla.org/en-US/docs/Web/API/SpeechRecognition -->
-
 <!DOCTYPE html>
-<html lang="en">
-  <head>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <link rel="stylesheet" href="style.css" />
-    <title>Speak Number Guess</title>
-
-
-    
-  </head>
-  <body>
-    <img
-      src="https://i.ibb.co/Kb6SkTm/8399350-mic-microphone-audio-icon.png"
-      alt="Speak"
-    />
-    <h1>Guess a Number Between 1 - 100</h1>
-    <h2>Speak the number into your microphone</h2>
-    <div id="msg" class="msg"></div>
-    <script src="script.js"></script>
-  </body>
+<html lang="en" data-game="Speak-Number-Guessing-Game">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="theme-color" content="#06121e">
+  <title>Speak Number Guess</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🎮</text></svg>">
+  <link rel="stylesheet" href="../assets/arcade.css">
+  <link rel="stylesheet" href="style.css">
+  <style>:root{--g1:#0891b2;--g2:#a855f7;--bg:#06121e;--w:640px}</style>
+</head>
+<body class="noselect">
+  <div class="app center">
+    <div id="bar"></div>
+    <div class="card glass">
+      <div class="range">SAY A NUMBER BETWEEN<b id="range">1 – 10</b></div>
+      <div class="rbar"><div id="win"></div></div>
+      <div class="ends"><span id="lo">1</span><span>🟢 still possible</span><span id="hi">10</span></div>
+      <button class="mic" id="mic" aria-label="Speak your guess">🎤</button>
+      <div class="heard" id="heard">Tap the mic and say your guess</div>
+      <div class="msg" id="msg"></div>
+      <form id="form"><input id="inp" type="text" inputmode="numeric" pattern="[0-9,]*" autocomplete="off" placeholder="…or type it" aria-label="Your guess"><button class="btn" type="submit">Guess</button></form>
+      <div class="hist" id="hist"></div>
+      <small class="hint" id="voiceNote"></small>
+    </div>
+  </div>
+  <script src="../assets/numguess.js"></script>
+  <script src="../assets/arcade.js"></script>
+  <script src="script.js"></script>
+</body>
 </html>

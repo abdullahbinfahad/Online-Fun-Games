@@ -1,0 +1,14 @@
+.card { padding: 18px; border-radius: 24px; display: grid; grid-template-columns: minmax(0, 1fr); gap: 14px; text-align: center; width: 100%; }
+form input { width: 100%; }
+.range { font-size: .85rem; color: var(--muted); letter-spacing: 1px; }
+.range b { display: block; font-size: 1.8rem; color: #fff; letter-spacing: 0; }
+.rbar { position: relative; height: 16px; border-radius: 999px; background: rgba(255,255,255,.12); overflow: hidden; }
+.rbar #win { position: absolute; top: 0; bottom: 0; background: linear-gradient(90deg, #4ade80, #22d3ee); border-radius: 999px; transition: left .4s, width .4s; }
+.ends { display: flex; justify-content: space-between; font-size: .8rem; color: var(--muted); margin-top: -8px; }
+.msg { font-size: 1.15rem; font-weight: 700; min-height: 1.5em; }
+.msg.hot { color: #fb923c; } .msg.warm { color: #fde047; } .msg.cold { color: #7dd3fc; } .msg.warn { color: #fca5a5; }
+form { display: flex; gap: 8px; }
+form input { flex: 1; min-width: 0; padding: 14px 18px; border-radius: 999px; font-size: 20px; text-align: center; color: #fff; outline: none; background: rgba(0,0,0,.25); border: 1px solid var(--stroke); }
+.hist { display: flex; flex-wrap: wrap; gap: 6px; justify-content: center; min-height: 30px; }
+.chip { padding: 4px 10px; border-radius: 999px; font-size: .85rem; background: rgba(255,255,255,.1); font-variant-numeric: tabular-nums; }
+.chip.hot { background: rgba(249,115,22,.45); } .chip.warm { background: rgba(250,204,21,.3); } .chip.cold { background: rgba(56,189,248,.3); }

@@ -1,68 +1,24 @@
 <!DOCTYPE html>
-<html lang="en">
-  <head>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <link rel="stylesheet" href="style.css" />
-    <title>Catch The Insect</title>
-
-
-  </head>
-  <body>
-    <div class="screen">
-      <h1>Catch The Insect</h1>
-      <button class="btn" id="start-btn">Play Game</button>
-    </div>
-    <div class="screen">
-      <h1>What is your "favorite" insect?</h1>
-      <ul class="insects-list">
-        <li>
-          <button class="choose-insect-btn">
-            <p>Fly</p>
-            <img
-              src="http://pngimg.com/uploads/fly/fly_PNG3946.png"
-              alt="fly"
-            />
-          </button>
-        </li>
-        <li>
-          <button class="choose-insect-btn">
-            <p>Mosquito</p>
-            <img
-              src="http://pngimg.com/uploads/mosquito/mosquito_PNG18175.png"
-              alt="mosquito"
-            />
-          </button>
-        </li>
-        <li>
-          <button class="choose-insect-btn">
-            <p>Spider</p>
-            <img
-              src="http://pngimg.com/uploads/spider/spider_PNG12.png"
-              alt="spider"
-            />
-          </button>
-        </li>
-        <li>
-          <button class="choose-insect-btn">
-            <p>Roach</p>
-            <img
-              src="http://pngimg.com/uploads/roach/roach_PNG12163.png"
-              alt="roach"
-            />
-          </button>
-        </li>
-      </ul>
-    </div>
-    <div class="screen game-container" id="game-container">
-      <h3 id="time" class="time">Time: 00:00</h3>
-      <h3 id="score" class="score">Score: 0</h3>
-      <h5 id="message" class="message">
-        Are you annnoyed yet? <br />
-        You are playing an impossible game!! <br />
-          <h3> Abdullah Bin Fahad dumbed you down effortlessly😂 <h3>
-      </h5>
-    </div>
-    <script src="script.js"></script>
-  </body>
+<html lang="en" data-game="Insect-Catch-Game">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="theme-color" content="#0b1406">
+  <title>Bug Zapper Pro</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🎮</text></svg>">
+  <link rel="stylesheet" href="../assets/arcade.css">
+  <link rel="stylesheet" href="style.css">
+  <style>:root{--g1:#65a30d;--g2:#dc2626;--bg:#0b1406;--w:760px}</style>
+</head>
+<body class="noselect">
+  <div class="app full">
+    <div id="bar"></div>
+    <div class="meter"><i id="timeBar"></i></div>
+    <div class="stage" id="stage"><div class="swarm" id="swarm"></div></div>
+    <div class="row"><button class="btn small" id="sprayBtn">🧴 Spray <span id="sprayN">1</span></button></div>
+    <p class="hint">Tap bugs to catch them · every catch makes two more appear · don't let the swarm reach the limit!</p>
+  </div>
+  <script src="../assets/arcade.js"></script>
+  <script src="script.js"></script>
+</body>
 </html>

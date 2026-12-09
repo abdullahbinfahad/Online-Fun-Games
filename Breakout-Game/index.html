@@ -1,26 +1,22 @@
 <!DOCTYPE html>
-<html lang="en">
-  <head>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <link rel="stylesheet" href="style.css" />
-    <title> Breakout Game</title>
-   
-
-  </head>
-  <body>
-    <h1>Breakout!</h1>
-    <button id="rules-btn" class="btn rules-btn">Show Rules</button>
-    <div id="rules" class="rules">
-      <h2>How To Play:</h2>
-      <p>
-        Use your right and left keys to move the paddle to bounce the ball up
-        and break the blocks.
-      </p>
-      <p>If you miss the ball, your score and the blocks will reset.</p>
-      <button id="close-btn" class="btn">Close</button>
-    </div>
-    <canvas id="canvas"></canvas>
-    <script src="script.js"></script>
-  </body>
+<html lang="en" data-game="Breakout-Game">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="theme-color" content="#0e0820">
+  <title>Laser Breakout</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🎮</text></svg>">
+  <link rel="stylesheet" href="../assets/arcade.css">
+  <link rel="stylesheet" href="style.css">
+  <style>:root{--g1:#8b5cf6;--g2:#ec4899;--bg:#0e0820;--w:600px}</style>
+</head>
+<body class="noselect">
+  <div class="app full">
+    <div id="bar"></div>
+    <div class="stage" id="stage"><canvas id="cv"></canvas></div>
+    <p class="hint">Move: mouse / drag / ← → · Launch: click, tap or Space · Catch power-ups: 🟦 wide · ⚪ multi-ball · 🐢 slow · ❤️ life · 🔥 fireball</p>
+  </div>
+  <script src="../assets/arcade.js"></script>
+  <script src="script.js"></script>
+</body>
 </html>

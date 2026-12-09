@@ -112,6 +112,7 @@
       total += bonus;
       [523, 659, 784, 1046].forEach((f, i) => setTimeout(() => beep(f, .12, "triangle"), i * 90));
       saveBest();
+      if (window.AK) AK.award(8 + level * 4, `mole level ${level}`);
       if (level >= MAX_LEVEL) return show("👑 You beat all 10 levels!", `Final score <b>${total}</b>. You are the Mole Master!`, "🔁 Play again", newGame, false);
       level++;
       show(`✅ Level ${level - 1} cleared!`, `Time bonus +${bonus}. Total <b>${total}</b>.<br>Next: hit <b>${cfg(level).target}</b> — moles get faster${level === 2 ? " and 💣 bombs appear" : ""}!`, `▶ Level ${level}`, startLevel, true);

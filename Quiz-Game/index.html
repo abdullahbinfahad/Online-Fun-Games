@@ -1,21 +1,31 @@
 <!DOCTYPE html>
-<html>
-  <head>
-    <title>Quiz Game</title>
-    <link rel="stylesheet" href="style.css" />
-    <link rel="icon" href="https://i.ibb.co/M6KTWnf/pic.jpg" />
-
-  </head>
-  <body>
-    <div class="container">
-      <h1 style="margin-bottom: 2px;">Quiz App</h1>
-      <h4 style="margin-top: 0px;">20 Questions</h4>
-      <div id="quiz"></div>
-      <div id="result" class="result"></div>
-      <button id="submit" class="button">Submit</button>
-      <button id="retry" class="button hide">Retry</button>
-      <button id="showAnswer" class="button hide">Show Answer</button>
+<html lang="en" data-game="Quiz-Game">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="theme-color" content="#110820">
+  <title>Trivia Mastermind</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🎮</text></svg>">
+  <link rel="stylesheet" href="../assets/arcade.css">
+  <link rel="stylesheet" href="style.css">
+  <style>:root{--g1:#ec4899;--g2:#6366f1;--bg:#110820;--w:760px}</style>
+</head>
+<body class="noselect">
+  <div class="app center">
+    <div id="bar"></div>
+    <div class="meter"><i id="timeBar"></i></div>
+    <div class="q glass">
+      <div class="qmeta"><span id="qnum">Question 1/10</span><span id="qcat"></span></div>
+      <h2 id="question">Ready?</h2>
     </div>
-    <script src="script.js"></script>
-  </body>
+    <div class="answers" id="answers"></div>
+    <div class="row">
+      <button class="btn small ghost" id="l50">✂️ 50/50</button>
+      <button class="btn small ghost" id="lTime">⏱ +10s</button>
+      <button class="btn small ghost" id="lSkip">⏭ Skip</button>
+    </div>
+  </div>
+  <script src="../assets/arcade.js"></script>
+  <script src="script.js"></script>
+</body>
 </html>

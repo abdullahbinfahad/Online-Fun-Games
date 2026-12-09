@@ -1,35 +1,25 @@
 <!DOCTYPE html>
-<html lang="en">
-
+<html lang="en" data-game="Tic-Tac-Toe">
 <head>
-    <meta charset="UTF-8">
-    <meta http-equiv="X-UA-Compatible" content="IE=edge">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title> Tic Tac Toe</title>
-
-   
-
-	
-    <link rel="stylesheet" href="style.css">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="theme-color" content="#0a0f24">
+  <title>Quantum Tic-Tac-Toe</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🎮</text></svg>">
+  <link rel="stylesheet" href="../assets/arcade.css">
+  <link rel="stylesheet" href="style.css">
+  <style>:root{--g1:#0ea5e9;--g2:#f43f5e;--bg:#0a0f24;--w:480px}</style>
 </head>
-
-<body>
-    <h1>Tik Tac Toe Game</h1>
-    <div class="container">
-        <div data-index="0" class="box"></div>
-        <div data-index="1" class="box"></div>
-        <div data-index="2" class="box"></div>
-        <div data-index="3" class="box"></div>
-        <div data-index="4" class="box"></div>
-        <div data-index="5" class="box"></div>
-        <div data-index="6" class="box"></div>
-        <div data-index="7" class="box"></div>
-        <div data-index="8" class="box"></div>
-    </div>
-    <div class="status"></div>
-    <button class="restartBtn">Restart 🔁</button>
-
-    <script src="index.js"></script>
+<body class="noselect">
+  <div class="app full">
+    <div id="bar"></div>
+    <div class="row"><div id="modeSeg"></div></div>
+    <div class="row"><div id="diffSeg"></div><div id="sizeSeg"></div></div>
+    <div class="turn glass" id="turn">X's turn</div>
+    <div class="fitbox"><div class="fit board glass" id="board" data-aspect="1"></div></div>
+    <div class="row"><button class="btn small ghost" id="resetBtn">↺ Reset score</button></div>
+  </div>
+  <script src="../assets/arcade.js"></script>
+  <script src="script.js"></script>
 </body>
-
 </html>

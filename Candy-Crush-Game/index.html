@@ -1,32 +1,31 @@
 <!DOCTYPE html>
-<html lang="en" dir="ltr">
-  <head>
-    <meta charset="utf-8">
-    <title> Candy Crush</title>
-
-   
-
-    
-
-    <link rel="stylesheet" href="style.css">
-    <link href="https://fonts.googleapis.com/css?family=Montserrat:300,400&display=swap" rel="stylesheet">
-    <script src="script.js" charset="utf-8"></script>
-  </head>
-  <body>
-    <!-- Mode Selection Screen -->
-    <div id="modeSelection">
-      <h2>Choose Game Mode</h2>
-      <button id="endlessMode">Endless Mode</button>
-      <button id="timedMode">Timed Mode</button>
+<html lang="en" data-game="Candy-Crush-Game">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="theme-color" content="#200818">
+  <title>Candy Crush Saga X</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🎮</text></svg>">
+  <link rel="stylesheet" href="../assets/arcade.css">
+  <link rel="stylesheet" href="style.css">
+  <style>:root{--g1:#ec4899;--g2:#f59e0b;--bg:#200818;--w:560px}</style>
+</head>
+<body class="noselect">
+  <div class="app full">
+    <div id="bar"></div>
+    <div class="goal glass">
+      <span>🎯 <b id="target">0</b></span>
+      <div class="meter"><i id="prog"></i></div>
+      <span class="st" id="stars">☆☆☆</span>
     </div>
-    <!-- Scoreboard with Timer and Change Mode Button -->
-    <div class="scoreBoard">
-      <h3>score</h3>
-      <h1 id="score">0</h1>
-      <div id="timer"></div>
-      <button id="changeMode">Change Mode</button>
+    <div class="fitbox"><div class="fit board glass" id="board" data-aspect="1"></div></div>
+    <div class="row">
+      <button class="btn small ghost" id="mapBtn">🗺️ Levels</button>
+      <button class="btn small ghost" id="shuffleBtn">🔀 Shuffle <span id="shufN">1</span></button>
     </div>
-    <!-- Game Grid -->
-    <div class="grid"></div>
-  </body>
+    <p class="hint">Swap neighbours to match 3+ · 4 in a row = ⚡ striped · L/T = 💥 bomb · 5 = 🌈 rainbow</p>
+  </div>
+  <script src="../assets/arcade.js"></script>
+  <script src="script.js"></script>
+</body>
 </html>

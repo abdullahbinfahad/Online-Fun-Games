@@ -1,17 +1,23 @@
-<html lang="en">
-  <head>
-    <meta charset="UTF-8" />
-    <meta http-equiv="X-UA-Compatible" content="IE=edge" />
-    <meta name="viewport" content="width=device-width, initial-scale=`" />
-    <title>Shape Clicker Game</title>
-
-
-	  <link rel="icon" href="https://i.ibb.co/M6KTWnf/pic.jpg">
-    <link rel="stylesheet" href="style.css" />
-  </head>
-  <body>
-    <div class="output"></div>
-
-    <script src="app.js"></script>
-  </body>
+<!DOCTYPE html>
+<html lang="en" data-game="Shape-Clicker-Game">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="theme-color" content="#06102a">
+  <title>Shape Shifter Challenge</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🎮</text></svg>">
+  <link rel="stylesheet" href="../assets/arcade.css">
+  <link rel="stylesheet" href="style.css">
+  <style>:root{--g1:#2563eb;--g2:#f59e0b;--bg:#06102a;--w:760px}</style>
+</head>
+<body class="noselect">
+  <div class="app full">
+    <div id="bar"></div>
+    <div class="rule glass" id="rule">Click every shape as fast as you can</div>
+    <div class="stage" id="stage"><div class="msg" id="msg">Get ready…</div></div>
+    <div class="row" id="times"></div>
+  </div>
+  <script src="../assets/arcade.js"></script>
+  <script src="script.js"></script>
+</body>
 </html>

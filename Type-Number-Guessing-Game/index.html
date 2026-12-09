@@ -1,28 +1,29 @@
 <!DOCTYPE html>
-<html lang="en">
-
+<html lang="en" data-game="Type-Number-Guessing-Game">
 <head>
-    <meta charset="UTF-8">
-    <meta http-equiv="X-UA-Compatible" content="IE=edge">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title> Number Guessing Game</title>
-
-
-    <link rel="stylesheet" href="style.css">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="theme-color" content="#0c0820">
+  <title>Guess Number Ninja</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🎮</text></svg>">
+  <link rel="stylesheet" href="../assets/arcade.css">
+  <link rel="stylesheet" href="style.css">
+  <style>:root{--g1:#9333ea;--g2:#06b6d4;--bg:#0c0820;--w:640px}</style>
 </head>
-
-<body>
-
-    <h1>Number Guessing Game</h1>
-    <div class="container">
-        <h2 class="heading">Guess a number between 1 to 100</h2>
-        <input type="number" placeholder="Guess a number" />
-        <p class="guess"></p>
-        <button class="checkBtn">Check</button>
-        <p class="chances">You have only <span class="chance">10</span> chances</p>
+<body class="noselect">
+  <div class="app center">
+    <div id="bar"></div>
+    <div class="card glass">
+      <div class="range">SECRET NUMBER BETWEEN<b id="range">1 – 10</b></div>
+      <div class="rbar"><div id="win"></div></div>
+      <div class="ends"><span id="lo">1</span><span>🟢 still possible</span><span id="hi">10</span></div>
+      <div class="msg" id="msg"></div>
+      <form id="form"><input id="inp" type="text" inputmode="numeric" pattern="[0-9,]*" autocomplete="off" placeholder="Your guess" aria-label="Your guess"><button class="btn" type="submit">Guess</button></form>
+      <div class="hist" id="hist"></div>
     </div>
-
-    <script src="index.js"></script>
+  </div>
+  <script src="../assets/numguess.js"></script>
+  <script src="../assets/arcade.js"></script>
+  <script src="script.js"></script>
 </body>
-
 </html>

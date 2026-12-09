@@ -1,33 +1,26 @@
 <!DOCTYPE html>
-<html lang="en">
-  <head>
-    <title>Speed Typing Test</title>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width" />
-    <link rel="stylesheet" href="style.css" />
-
-
-   
-
-  </head>
-  <body>
-    <main>
-      <div class="quote-display" id="quoteDisplay"><span></span></div>
-      <section class="typing">
-        <hr />
-        <div class="score">
-          <div class="timer">
-            <span class="timer__label">Time:</span>
-            <span class="timer__text" id="timer">0</span>
-          </div>
-          <div="words-per-minute">
-            <span class="words-per-minute__label">Words/min:</span>
-            <span class="words-per-minute__text" id="wpm">0</span>
-        </div>
-        </div>
-        <textarea class="quote-input" name="quoteInput" id="quoteInput" placeholder="Start typing right here!" cdkFocusInitial></textarea>
-      </section>
-    </main>
-    <script src="script.js"></script>
-  </body>
+<html lang="en" data-game="Speed-Typing-Game">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="theme-color" content="#120a20">
+  <title>Speed Typing Showdown</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🎮</text></svg>">
+  <link rel="stylesheet" href="../assets/arcade.css">
+  <link rel="stylesheet" href="style.css">
+  <style>:root{--g1:#eab308;--g2:#7c3aed;--bg:#120a20;--w:960px}</style>
+</head>
+<body class="noselect">
+  <div class="app">
+    <div id="bar"></div>
+    <div class="row"><div id="modeSeg"></div><div id="timeSeg"></div></div>
+    <div class="goal glass" id="goal"></div>
+    <div class="meter"><i id="timeBar"></i></div>
+    <div class="text glass" id="text"></div>
+    <input class="type glass" id="inp" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" placeholder="Start typing to begin…" aria-label="Type here">
+    <p class="hint">Space moves to the next word · correct words turn green · Esc restarts</p>
+  </div>
+  <script src="../assets/arcade.js"></script>
+  <script src="script.js"></script>
+</body>
 </html>

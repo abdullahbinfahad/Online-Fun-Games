@@ -1,20 +1,30 @@
 <!DOCTYPE html>
-<html>
-  <head>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title> Minesweeper</title>
-    <link rel="stylesheet" href="style.css" />
-    <script src="script.js"></script>
-    
-
-    
-  </head>
-
-  <body>
-    <h1>Mines: <span id="mines-count">0</span></h1>
-    <div id="board"></div>
-    <br />
-    <button id="flag-button">🚩</button>
-  </body>
+<html lang="en" data-game="Minesweeper-Game">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="theme-color" content="#0b1020">
+  <title>Minefield Survival Pro</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🎮</text></svg>">
+  <link rel="stylesheet" href="../assets/arcade.css">
+  <link rel="stylesheet" href="style.css">
+  <style>:root{--g1:#475569;--g2:#ef4444;--bg:#0b1020;--w:600px}</style>
+</head>
+<body class="noselect">
+  <div class="app full">
+    <div id="bar"></div>
+    <div class="row">
+      <div id="diffSeg"></div>
+    </div>
+    <div class="row">
+      <button class="btn small" id="modeBtn">⛏️ Dig mode</button>
+      <button class="btn small ghost" id="hintBtn">💡 Hint <span id="hintN">3</span></button>
+      <button class="btn small ghost" id="newBtn">😀 New</button>
+    </div>
+    <div class="fitbox"><div class="fit board glass" id="board" data-aspect="1"></div></div>
+    <p class="hint">Tap to dig · long-press or right-click to flag · tap a number to clear around it</p>
+  </div>
+  <script src="../assets/arcade.js"></script>
+  <script src="script.js"></script>
+</body>
 </html>

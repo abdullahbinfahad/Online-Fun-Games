@@ -123,6 +123,7 @@
   }
   function levelUp() {
     level++;
+    if (window.AK) AK.award(5 + level * 3, `snake level ${level}`);
     addWalls(level);
     toast(level >= 3 ? `⭐ Level ${level}! New walls!` : `⭐ Level ${level}! Faster!`);
     [523, 659, 784].forEach((f, i) => setTimeout(() => beep(f, .1, "triangle"), i * 90));
@@ -132,6 +133,7 @@
     beep(160, .35, "sawtooth");
     if (navigator.vibrate) navigator.vibrate(120);
     const best = store.get(bestKey(), 0), isBest = score > best;
+    if (window.AK) AK.award(score / 2, "snake");
     if (isBest) store.set(bestKey(), score);
     hud();
     showOverlay(isBest && score > 0 ? "🏆 New Record!" : "💥 Game Over",

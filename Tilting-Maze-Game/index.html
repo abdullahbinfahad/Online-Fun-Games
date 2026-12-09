@@ -1,32 +1,26 @@
 <!DOCTYPE html>
-<html lang="en">
-  <head>
-    <title>Tilting Maze game</title>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width" />
-    <link rel="stylesheet" href="style.css" />
-   
-
-  </head>
-  <body>
-    <div id="center">
-      <div id="game">
-        <div id="maze">
-          <div id="end"></div>
-        </div>
-        <div id="joystick">
-          <div class="joystick-arrow"></div>
-          <div class="joystick-arrow"></div>
-          <div class="joystick-arrow"></div>
-          <div class="joystick-arrow"></div>
-          <div id="joystick-head"></div>
-        </div>
-        <div id="note">
-          Click the joystick to start!
-          <p>Move every ball to the center. Ready for hard mode? Press H</p>
-        </div>
-      </div>
+<html lang="en" data-game="Tilting-Maze-Game">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="theme-color" content="#071216">
+  <title>Neon Labyrinth</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🎮</text></svg>">
+  <link rel="stylesheet" href="../assets/arcade.css">
+  <link rel="stylesheet" href="style.css">
+  <style>:root{--g1:#7c3aed;--g2:#14b8a6;--bg:#071216;--w:560px}</style>
+</head>
+<body class="noselect">
+  <div class="app full">
+    <div id="bar"></div>
+    <div class="stage" id="stage"><canvas id="cv"></canvas></div>
+    <div class="row">
+      <button class="btn small ghost" id="tiltBtn">📱 Use phone tilt</button>
+      <button class="btn small ghost" id="restartBtn">↺ Restart level</button>
     </div>
-    <script src="script.js"></script>
-  </body>
+    <p class="hint">Roll the ball to 🏁 · grab ⭐ for bonus · avoid 🕳️ holes · arrows/WASD, drag on the maze, or tilt your phone</p>
+  </div>
+  <script src="../assets/arcade.js"></script>
+  <script src="script.js"></script>
+</body>
 </html>

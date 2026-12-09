@@ -1,679 +1,161 @@
-Math.minmax = (value, limit) => {
-  return Math.max(Math.min(value, limit), -limit);
-};
+(() => {
+  "use strict";
+  const cv = document.getElementById("cv"), ctx = cv.getContext("2d"), stage = document.getElementById("stage"), stageEl = stage;
+  let W, H, ox = 0, oy = 0, level = 1, n, nr, walls, cell, ball, stars, holes, goal, got, running = false, t0, raf, last, input = { x: 0, y: 0 }, tilt = null, drag = null, trail = [];
+  const keys = {};
 
-const distance2D = (p1, p2) => {
-  return Math.sqrt((p2.x - p1.x) ** 2 + (p2.y - p1.y) ** 2);
-};
+  AK.bar({ title: "Neon Labyrinth", stats: [["lvl", "⭐ Lv", 1], ["stars", "🌟", "0/3"], ["time", "⏱", "0:00"]] });
+  function resize() { const r = AK.fit(cv, ctx); W = r.w; H = r.h; cell = Math.min(W / n, H / nr); ox = (W - cell * n) / 2; oy = (H - cell * nr) / 2; }
+  window.addEventListener("resize", () => { if (n) resize(); });
 
-// Angle between the two points
-const getAngle = (p1, p2) => {
-  let angle = Math.atan((p2.y - p1.y) / (p2.x - p1.x));
-  if (p2.x - p1.x < 0) angle += Math.PI;
-  return angle;
-};
-
-// The closest a ball and a wall cap can be
-const closestItCanBe = (cap, ball) => {
-  let angle = getAngle(cap, ball);
-
-  const deltaX = Math.cos(angle) * (wallW / 2 + ballSize / 2);
-  const deltaY = Math.sin(angle) * (wallW / 2 + ballSize / 2);
-
-  return { x: cap.x + deltaX, y: cap.y + deltaY };
-};
-
-// Roll the ball around the wall cap
-const rollAroundCap = (cap, ball) => {
-  // The direction the ball can't move any further because the wall holds it back
-  let impactAngle = getAngle(ball, cap);
-
-  // The direction the ball wants to move based on it's velocity
-  let heading = getAngle(
-    { x: 0, y: 0 },
-    { x: ball.velocityX, y: ball.velocityY }
-  );
-
-  // The angle between the impact direction and the ball's desired direction
-  // The smaller this angle is, the bigger the impact
-  // The closer it is to 90 degrees the smoother it gets (at 90 there would be no collision)
-  let impactHeadingAngle = impactAngle - heading;
-
-  // Velocity distance if not hit would have occurred
-  const velocityMagnitude = distance2D(
-    { x: 0, y: 0 },
-    { x: ball.velocityX, y: ball.velocityY }
-  );
-  // Velocity component diagonal to the impact
-  const velocityMagnitudeDiagonalToTheImpact =
-    Math.sin(impactHeadingAngle) * velocityMagnitude;
-
-  // How far should the ball be from the wall cap
-  const closestDistance = wallW / 2 + ballSize / 2;
-
-  const rotationAngle = Math.atan(
-    velocityMagnitudeDiagonalToTheImpact / closestDistance
-  );
-
-  const deltaFromCap = {
-    x: Math.cos(impactAngle + Math.PI - rotationAngle) * closestDistance,
-    y: Math.sin(impactAngle + Math.PI - rotationAngle) * closestDistance,
+  function genMaze(rows, cols) {
+    // recursive backtracker; walls[r][c] = {t,r,b,l}
+    const m = Array.from({ length: rows }, () => Array.from({ length: cols }, () => ({ t: 1, r: 1, b: 1, l: 1, v: 0 })));
+    const st = [[0, 0]]; m[0][0].v = 1;
+    while (st.length) {
+      const [r, c] = st[st.length - 1];
+      const nb = [[r - 1, c, "t", "b"], [r + 1, c, "b", "t"], [r, c - 1, "l", "r"], [r, c + 1, "r", "l"]].filter(([rr, cc]) => rr >= 0 && cc >= 0 && rr < rows && cc < cols && !m[rr][cc].v);
+      if (!nb.length) { st.pop(); continue; }
+      const [rr, cc, a, b] = AK.pick(nb);
+      m[r][c][a] = 0; m[rr][cc][b] = 0; m[rr][cc].v = 1; st.push([rr, cc]);
+    }
+    // open a few extra passages on bigger mazes so there are multiple routes
+    for (let i = 0; i < Math.max(rows, cols); i++) { const r = Math.floor(Math.random() * (rows - 1)), c = Math.floor(Math.random() * cols); m[r][c].b = 0; m[r + 1][c].t = 0; }
+    return m;
+  }
+  function startLevel() {
+    // the maze takes the shape of the screen: the short side gets 5+level cells, the long side more
+    { const r = stageEl.getBoundingClientRect(), base = Math.min(5 + level, 16), ar = r.width / Math.max(1, r.height);
+      if (ar >= 1) { nr = base; n = Math.max(base, Math.round(base * ar)); } else { n = base; nr = Math.max(base, Math.round(base / ar)); }
+      n = Math.min(n, 28); nr = Math.min(nr, 28); }
+    resize();
+    walls = genMaze(nr, n);
+    ball = { x: .5, y: .5, vx: 0, vy: 0, r: .26 };
+    goal = { r: nr - 1, c: n - 1 };
+    const free = []; for (let r = 0; r < nr; r++) for (let c = 0; c < n; c++) if ((r + c) > 2 && !(r === nr - 1 && c === n - 1)) free.push([r, c]);
+    AK.shuffle(free);
+    stars = free.slice(0, 3).map(([r, c]) => ({ r, c, got: false }));
+    // holes never go on the shortest route to the flag, so every maze stays solvable
+    const route = pathCells();
+    holes = level >= 3 ? free.slice(3).filter(([r, c]) => !route.has(r * n + c)).slice(0, Math.min(level - 2, 8)).map(([r, c]) => ({ r, c })) : [];
+    got = 0; trail = []; t0 = performance.now(); running = true; hud();
+    last = performance.now(); cancelAnimationFrame(raf); raf = requestAnimationFrame(loop);
+    AK.toast(`Level ${level} · ${n}×${nr}${holes.length ? ` · ${holes.length} holes!` : ""}`);
+  }
+  function pathCells() {
+    const prev = new Map([[0, -1]]), q = [0];
+    while (q.length) {
+      const k = q.shift(), r = Math.floor(k / n), c = k % n, w = walls[r][c];
+      for (const [ok, rr, cc] of [[!w.t, r - 1, c], [!w.b, r + 1, c], [!w.l, r, c - 1], [!w.r, r, c + 1]]) {
+        const kk = rr * n + cc; if (ok && rr >= 0 && cc >= 0 && rr < nr && cc < n && !prev.has(kk)) { prev.set(kk, k); q.push(kk); }
+      }
+    }
+    const set = new Set(); let k = (nr - 1) * n + (n - 1);
+    while (k !== -1 && k !== undefined) { set.add(k); k = prev.get(k); }
+    return set;
+  }
+  function loop(t) {
+    raf = requestAnimationFrame(loop);
+    const dt = Math.min((t - last) / 16.67, 2.5); last = t;
+    if (running) { update(dt); if (Math.floor(t / 500) !== Math.floor((t - 16) / 500)) hud(); }
+    draw();
+  }
+  function update(dt) {
+    let ax = 0, ay = 0;
+    if (keys.ArrowLeft || keys.a) ax -= 1; if (keys.ArrowRight || keys.d) ax += 1;
+    if (keys.ArrowUp || keys.w) ay -= 1; if (keys.ArrowDown || keys.s) ay += 1;
+    if (drag) { ax += drag.x; ay += drag.y; }
+    if (tilt) { ax += tilt.x; ay += tilt.y; }
+    const acc = .012;
+    ball.vx += ax * acc * dt; ball.vy += ay * acc * dt;
+    ball.vx *= Math.pow(.94, dt); ball.vy *= Math.pow(.94, dt);
+    const maxV = .22; const sp = Math.hypot(ball.vx, ball.vy); if (sp > maxV) { ball.vx *= maxV / sp; ball.vy *= maxV / sp; }
+    const steps = 4;
+    for (let s = 0; s < steps; s++) { ball.x += ball.vx * dt / steps; ball.y += ball.vy * dt / steps; collide(); }
+    trail.push([ball.x, ball.y]); if (trail.length > 14) trail.shift();
+    const r = Math.floor(ball.y), c = Math.floor(ball.x);
+    for (const s of stars) if (!s.got && Math.hypot(ball.x - (s.c + .5), ball.y - (s.r + .5)) < .45) { s.got = true; got++; AK.beep(1000 + got * 150, .1, "triangle"); hud(); }
+    for (const h of holes) if (Math.hypot(ball.x - (h.c + .5), ball.y - (h.r + .5)) < .3) {
+      AK.buzz(); AK.shake(stage); AK.toast("🕳️ Oops! Back to start"); ball = { x: .5, y: .5, vx: 0, vy: 0, r: .26 }; trail = []; return;
+    }
+    if (r === goal.r && c === goal.c && Math.hypot(ball.x - (c + .5), ball.y - (r + .5)) < .4) win();
+  }
+  function collide() {
+    const r0 = Math.floor(ball.y), c0 = Math.floor(ball.x), R = ball.r;
+    for (let r = r0 - 1; r <= r0 + 1; r++) for (let c = c0 - 1; c <= c0 + 1; c++) {
+      if (r < 0 || c < 0 || r >= nr || c >= n) continue;
+      const w = walls[r][c], segs = [];
+      if (w.t) segs.push([c, r, c + 1, r]); if (w.b) segs.push([c, r + 1, c + 1, r + 1]);
+      if (w.l) segs.push([c, r, c, r + 1]); if (w.r) segs.push([c + 1, r, c + 1, r + 1]);
+      for (const [x1, y1, x2, y2] of segs) {
+        const dx = x2 - x1, dy = y2 - y1, l = dx * dx + dy * dy;
+        let t = ((ball.x - x1) * dx + (ball.y - y1) * dy) / l; t = Math.max(0, Math.min(1, t));
+        const px = x1 + t * dx, py = y1 + t * dy, ex = ball.x - px, ey = ball.y - py, d = Math.hypot(ex, ey);
+        if (d < R && d > 1e-6) {
+          const nx = ex / d, ny = ey / d;
+          ball.x = px + nx * R; ball.y = py + ny * R;
+          const vn = ball.vx * nx + ball.vy * ny;
+          if (vn < 0) { ball.vx -= 1.35 * vn * nx; ball.vy -= 1.35 * vn * ny; if (vn < -.08) AK.beep(180, .03, "triangle", .03); }
+        }
+      }
+    }
+    ball.x = Math.max(R, Math.min(n - R, ball.x)); ball.y = Math.max(R, Math.min(nr - R, ball.y));
+  }
+  function win() {
+    running = false;
+    const ms = performance.now() - t0, par = n * nr * 160;
+    const stars3 = got === 3 && ms < par ? 3 : got >= 2 || ms < par ? 2 : 1;
+    AK.chord(); AK.confetti(stars3 * 40); AK.award(8 + level * 5 + got * 3, `maze ${level}`);
+    AK.store.set("maze.unlocked", Math.max(AK.store.get("maze.unlocked", 1), level + 1));
+    AK.show({ icon: "🏁", title: `Level ${level} escaped!`, stars: stars3, html: `Time <b>${AK.fmtTime(ms)}</b> · stars collected <b>${got}/3</b>`, buttons: [{ label: `▶ Level ${level + 1}`, onClick: () => { level++; startLevel(); } }, { label: "↻ Replay", ghost: true, onClick: startLevel }] });
+  }
+  function hud() { AK.set("lvl", level); AK.set("stars", `${got || 0}/3`); AK.set("time", AK.fmtTime(running ? performance.now() - t0 : 0)); }
+  function draw() {
+    ctx.clearRect(0, 0, W, H);
+    if (!walls) return;
+    const k = cell;
+    ctx.save(); ctx.translate(ox, oy);
+    // goal, stars, holes
+    ctx.textAlign = "center"; ctx.textBaseline = "middle"; ctx.font = `${k * .62}px system-ui`; ctx.fillStyle = "rgba(74,222,128,.25)";
+    ctx.fillRect(goal.c * k, goal.r * k, k, k);
+    ctx.fillStyle = "#fff"; ctx.fillText("🏁", (goal.c + .5) * k, (goal.r + .55) * k);
+    holes.forEach(h => { const g = ctx.createRadialGradient((h.c + .5) * k, (h.r + .5) * k, 1, (h.c + .5) * k, (h.r + .5) * k, k * .36); g.addColorStop(0, "#000"); g.addColorStop(1, "rgba(0,0,0,.2)"); ctx.fillStyle = g; ctx.beginPath(); ctx.arc((h.c + .5) * k, (h.r + .5) * k, k * .34, 0, 7); ctx.fill(); });
+    ctx.fillStyle = "#fff"; stars.forEach(s => { if (!s.got) ctx.fillText("⭐", (s.c + .5) * k, (s.r + .55) * k); });
+    // walls
+    ctx.strokeStyle = "#5eead4"; ctx.lineWidth = Math.max(2, k * .1); ctx.lineCap = "round"; ctx.shadowColor = "#5eead4"; ctx.shadowBlur = 8;
+    ctx.beginPath();
+    for (let r = 0; r < nr; r++) for (let c = 0; c < n; c++) {
+      const w = walls[r][c];
+      if (w.t) { ctx.moveTo(c * k, r * k); ctx.lineTo((c + 1) * k, r * k); }
+      if (w.l) { ctx.moveTo(c * k, r * k); ctx.lineTo(c * k, (r + 1) * k); }
+      if (r === nr - 1 && w.b) { ctx.moveTo(c * k, (r + 1) * k); ctx.lineTo((c + 1) * k, (r + 1) * k); }
+      if (c === n - 1 && w.r) { ctx.moveTo((c + 1) * k, r * k); ctx.lineTo((c + 1) * k, (r + 1) * k); }
+    }
+    ctx.stroke(); ctx.shadowBlur = 0;
+    trail.forEach(([x, y], i) => { ctx.globalAlpha = i / trail.length * .35; ctx.fillStyle = "#f0abfc"; ctx.beginPath(); ctx.arc(x * k, y * k, ball.r * k * i / trail.length, 0, 7); ctx.fill(); });
+    ctx.globalAlpha = 1;
+    const g = ctx.createRadialGradient((ball.x - .08) * k, (ball.y - .08) * k, 1, ball.x * k, ball.y * k, ball.r * k);
+    g.addColorStop(0, "#fff"); g.addColorStop(1, "#d946ef"); ctx.fillStyle = g; ctx.shadowColor = "#d946ef"; ctx.shadowBlur = 14;
+    ctx.beginPath(); ctx.arc(ball.x * k, ball.y * k, ball.r * k, 0, 7); ctx.fill(); ctx.shadowBlur = 0;
+    ctx.restore();
+    if (drag) { ctx.strokeStyle = "rgba(255,255,255,.5)"; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(drag.sx, drag.sy, 36, 0, 7); ctx.stroke(); ctx.fillStyle = "rgba(255,255,255,.6)"; ctx.beginPath(); ctx.arc(drag.sx + drag.x * 36, drag.sy + drag.y * 36, 14, 0, 7); ctx.fill(); }
+  }
+  // input
+  document.addEventListener("keydown", e => { if (/Arrow/.test(e.key)) e.preventDefault(); keys[e.key] = true; });
+  document.addEventListener("keyup", e => keys[e.key] = false);
+  const pos = e => { const r = cv.getBoundingClientRect(); return [(e.clientX - r.left) / r.width * W, (e.clientY - r.top) / r.height * H]; };
+  cv.addEventListener("pointerdown", e => { cv.setPointerCapture(e.pointerId); const [x, y] = pos(e); drag = { sx: x, sy: y, x: 0, y: 0 }; });
+  cv.addEventListener("pointermove", e => { if (!drag) return; const [x, y] = pos(e); let dx = (x - drag.sx) / 36, dy = (y - drag.sy) / 36; const l = Math.hypot(dx, dy); if (l > 1) { dx /= l; dy /= l; } drag.x = dx; drag.y = dy; });
+  const end = () => drag = null; cv.addEventListener("pointerup", end); cv.addEventListener("pointercancel", end);
+  const tiltBtn = document.getElementById("tiltBtn");
+  if (!("DeviceOrientationEvent" in window) || !matchMedia("(pointer: coarse)").matches) tiltBtn.style.display = "none";
+  tiltBtn.onclick = async () => {
+    try { if (typeof DeviceOrientationEvent.requestPermission === "function") { const p = await DeviceOrientationEvent.requestPermission(); if (p !== "granted") return AK.toast("Tilt permission denied"); } } catch (e) { return AK.toast("Tilt not available"); }
+    window.addEventListener("deviceorientation", ev => { if (ev.gamma == null) return; tilt = { x: Math.max(-1, Math.min(1, ev.gamma / 25)), y: Math.max(-1, Math.min(1, (ev.beta - 20) / 25)) }; });
+    tiltBtn.textContent = "📱 Tilt ON"; AK.toast("Tilt your phone to roll!");
   };
-
-  const x = ball.x;
-  const y = ball.y;
-  const velocityX = ball.x - (cap.x + deltaFromCap.x);
-  const velocityY = ball.y - (cap.y + deltaFromCap.y);
-  const nextX = x + velocityX;
-  const nextY = y + velocityY;
-
-  return { x, y, velocityX, velocityY, nextX, nextY };
-};
-
-// Decreases the absolute value of a number but keeps it's sign, doesn't go below abs 0
-const slow = (number, difference) => {
-  if (Math.abs(number) <= difference) return 0;
-  if (number > difference) return number - difference;
-  return number + difference;
-};
-
-const mazeElement = document.getElementById("maze");
-const joystickHeadElement = document.getElementById("joystick-head");
-const noteElement = document.getElementById("note"); // Note element for instructions and game won, game failed texts
-
-let hardMode = false;
-let previousTimestamp;
-let gameInProgress;
-let mouseStartX;
-let mouseStartY;
-let accelerationX;
-let accelerationY;
-let frictionX;
-let frictionY;
-
-const pathW = 25; // Path width
-const wallW = 10; // Wall width
-const ballSize = 10; // Width and height of the ball
-const holeSize = 18;
-
-const debugMode = false;
-
-let balls = [];
-let ballElements = [];
-let holeElements = [];
-
-resetGame();
-
-// Draw balls for the first time
-balls.forEach(({ x, y }) => {
-  const ball = document.createElement("div");
-  ball.setAttribute("class", "ball");
-  ball.style.cssText = `left: ${x}px; top: ${y}px; `;
-
-  mazeElement.appendChild(ball);
-  ballElements.push(ball);
-});
-
-// Wall metadata
-const walls = [
-  // Border
-  { column: 0, row: 0, horizontal: true, length: 10 },
-  { column: 0, row: 0, horizontal: false, length: 9 },
-  { column: 0, row: 9, horizontal: true, length: 10 },
-  { column: 10, row: 0, horizontal: false, length: 9 },
-
-  // Horizontal lines starting in 1st column
-  { column: 0, row: 6, horizontal: true, length: 1 },
-  { column: 0, row: 8, horizontal: true, length: 1 },
-
-  // Horizontal lines starting in 2nd column
-  { column: 1, row: 1, horizontal: true, length: 2 },
-  { column: 1, row: 7, horizontal: true, length: 1 },
-
-  // Horizontal lines starting in 3rd column
-  { column: 2, row: 2, horizontal: true, length: 2 },
-  { column: 2, row: 4, horizontal: true, length: 1 },
-  { column: 2, row: 5, horizontal: true, length: 1 },
-  { column: 2, row: 6, horizontal: true, length: 1 },
-
-  // Horizontal lines starting in 4th column
-  { column: 3, row: 3, horizontal: true, length: 1 },
-  { column: 3, row: 8, horizontal: true, length: 3 },
-
-  // Horizontal lines starting in 5th column
-  { column: 4, row: 6, horizontal: true, length: 1 },
-
-  // Horizontal lines starting in 6th column
-  { column: 5, row: 2, horizontal: true, length: 2 },
-  { column: 5, row: 7, horizontal: true, length: 1 },
-
-  // Horizontal lines starting in 7th column
-  { column: 6, row: 1, horizontal: true, length: 1 },
-  { column: 6, row: 6, horizontal: true, length: 2 },
-
-  // Horizontal lines starting in 8th column
-  { column: 7, row: 3, horizontal: true, length: 2 },
-  { column: 7, row: 7, horizontal: true, length: 2 },
-
-  // Horizontal lines starting in 9th column
-  { column: 8, row: 1, horizontal: true, length: 1 },
-  { column: 8, row: 2, horizontal: true, length: 1 },
-  { column: 8, row: 3, horizontal: true, length: 1 },
-  { column: 8, row: 4, horizontal: true, length: 2 },
-  { column: 8, row: 8, horizontal: true, length: 2 },
-
-  // Vertical lines after the 1st column
-  { column: 1, row: 1, horizontal: false, length: 2 },
-  { column: 1, row: 4, horizontal: false, length: 2 },
-
-  // Vertical lines after the 2nd column
-  { column: 2, row: 2, horizontal: false, length: 2 },
-  { column: 2, row: 5, horizontal: false, length: 1 },
-  { column: 2, row: 7, horizontal: false, length: 2 },
-
-  // Vertical lines after the 3rd column
-  { column: 3, row: 0, horizontal: false, length: 1 },
-  { column: 3, row: 4, horizontal: false, length: 1 },
-  { column: 3, row: 6, horizontal: false, length: 2 },
-
-  // Vertical lines after the 4th column
-  { column: 4, row: 1, horizontal: false, length: 2 },
-  { column: 4, row: 6, horizontal: false, length: 1 },
-
-  // Vertical lines after the 5th column
-  { column: 5, row: 0, horizontal: false, length: 2 },
-  { column: 5, row: 6, horizontal: false, length: 1 },
-  { column: 5, row: 8, horizontal: false, length: 1 },
-
-  // Vertical lines after the 6th column
-  { column: 6, row: 4, horizontal: false, length: 1 },
-  { column: 6, row: 6, horizontal: false, length: 1 },
-
-  // Vertical lines after the 7th column
-  { column: 7, row: 1, horizontal: false, length: 4 },
-  { column: 7, row: 7, horizontal: false, length: 2 },
-
-  // Vertical lines after the 8th column
-  { column: 8, row: 2, horizontal: false, length: 1 },
-  { column: 8, row: 4, horizontal: false, length: 2 },
-
-  // Vertical lines after the 9th column
-  { column: 9, row: 1, horizontal: false, length: 1 },
-  { column: 9, row: 5, horizontal: false, length: 2 },
-].map((wall) => ({
-  x: wall.column * (pathW + wallW),
-  y: wall.row * (pathW + wallW),
-  horizontal: wall.horizontal,
-  length: wall.length * (pathW + wallW),
-}));
-
-// Draw walls
-walls.forEach(({ x, y, horizontal, length }) => {
-  const wall = document.createElement("div");
-  wall.setAttribute("class", "wall");
-  wall.style.cssText = `
-        left: ${x}px;
-        top: ${y}px;
-        width: ${wallW}px;
-        height: ${length}px;
-        transform: rotate(${horizontal ? -90 : 0}deg);
-      `;
-
-  mazeElement.appendChild(wall);
-});
-
-const holes = [
-  { column: 0, row: 5 },
-  { column: 2, row: 0 },
-  { column: 2, row: 4 },
-  { column: 4, row: 6 },
-  { column: 6, row: 2 },
-  { column: 6, row: 8 },
-  { column: 8, row: 1 },
-  { column: 8, row: 2 },
-].map((hole) => ({
-  x: hole.column * (wallW + pathW) + (wallW / 2 + pathW / 2),
-  y: hole.row * (wallW + pathW) + (wallW / 2 + pathW / 2),
-}));
-
-joystickHeadElement.addEventListener("mousedown", function (event) {
-  if (!gameInProgress) {
-    mouseStartX = event.clientX;
-    mouseStartY = event.clientY;
-    gameInProgress = true;
-    window.requestAnimationFrame(main);
-    noteElement.style.opacity = 0;
-    joystickHeadElement.style.cssText = `
-          animation: none;
-          cursor: grabbing;
-        `;
-  }
-});
-
-window.addEventListener("mousemove", function (event) {
-  if (gameInProgress) {
-    const mouseDeltaX = -Math.minmax(mouseStartX - event.clientX, 15);
-    const mouseDeltaY = -Math.minmax(mouseStartY - event.clientY, 15);
-
-    joystickHeadElement.style.cssText = `
-          left: ${mouseDeltaX}px;
-          top: ${mouseDeltaY}px;
-          animation: none;
-          cursor: grabbing;
-        `;
-
-    const rotationY = mouseDeltaX * 0.8; // Max rotation = 12
-    const rotationX = mouseDeltaY * 0.8;
-
-    mazeElement.style.cssText = `
-          transform: rotateY(${rotationY}deg) rotateX(${-rotationX}deg)
-        `;
-
-    const gravity = 2;
-    const friction = 0.01; // Coefficients of friction
-
-    accelerationX = gravity * Math.sin((rotationY / 180) * Math.PI);
-    accelerationY = gravity * Math.sin((rotationX / 180) * Math.PI);
-    frictionX = gravity * Math.cos((rotationY / 180) * Math.PI) * friction;
-    frictionY = gravity * Math.cos((rotationX / 180) * Math.PI) * friction;
-  }
-});
-
-window.addEventListener("keydown", function (event) {
-  // If not an arrow key or space or H was pressed then return
-  if (![" ", "H", "h", "E", "e"].includes(event.key)) return;
-
-  // If an arrow key was pressed then first prevent default
-  event.preventDefault();
-
-  // If space was pressed restart the game
-  if (event.key == " ") {
-    resetGame();
-    return;
-  }
-
-  // Set Hard mode
-  if (event.key == "H" || event.key == "h") {
-    hardMode = true;
-    resetGame();
-    return;
-  }
-
-  // Set Easy mode
-  if (event.key == "E" || event.key == "e") {
-    hardMode = false;
-    resetGame();
-    return;
-  }
-});
-
-function resetGame() {
-  previousTimestamp = undefined;
-  gameInProgress = false;
-  mouseStartX = undefined;
-  mouseStartY = undefined;
-  accelerationX = undefined;
-  accelerationY = undefined;
-  frictionX = undefined;
-  frictionY = undefined;
-
-  mazeElement.style.cssText = `
-        transform: rotateY(0deg) rotateX(0deg)
-      `;
-
-  joystickHeadElement.style.cssText = `
-        left: 0;
-        top: 0;
-        animation: glow;
-        cursor: grab;
-      `;
-
-  if (hardMode) {
-    noteElement.innerHTML = `Click the joystick to start!
-          <p>Hard mode, Avoid black holes. Back to easy mode? Press E</p>`;
-  } else {
-    noteElement.innerHTML = `Click the joystick to start!
-          <p>Move every ball to the center. Ready for hard mode? Press H</p>`;
-  }
-  noteElement.style.opacity = 1;
-
-  balls = [
-    { column: 0, row: 0 },
-    { column: 9, row: 0 },
-    { column: 0, row: 8 },
-    { column: 9, row: 8 },
-  ].map((ball) => ({
-    x: ball.column * (wallW + pathW) + (wallW / 2 + pathW / 2),
-    y: ball.row * (wallW + pathW) + (wallW / 2 + pathW / 2),
-    velocityX: 0,
-    velocityY: 0,
-  }));
-
-  if (ballElements.length) {
-    balls.forEach(({ x, y }, index) => {
-      ballElements[index].style.cssText = `left: ${x}px; top: ${y}px; `;
-    });
-  }
-
-  // Remove previous hole elements
-  holeElements.forEach((holeElement) => {
-    mazeElement.removeChild(holeElement);
-  });
-  holeElements = [];
-
-  // Reset hole elements if hard mode
-  if (hardMode) {
-    holes.forEach(({ x, y }) => {
-      const ball = document.createElement("div");
-      ball.setAttribute("class", "black-hole");
-      ball.style.cssText = `left: ${x}px; top: ${y}px; `;
-
-      mazeElement.appendChild(ball);
-      holeElements.push(ball);
-    });
-  }
-}
-
-function main(timestamp) {
-  // It is possible to reset the game mid-game. This case the look should stop
-  if (!gameInProgress) return;
-
-  if (previousTimestamp === undefined) {
-    previousTimestamp = timestamp;
-    window.requestAnimationFrame(main);
-    return;
-  }
-
-  const maxVelocity = 1.5;
-
-  // Time passed since last cycle divided by 16
-  // This function gets called every 16 ms on average so dividing by 16 will result in 1
-  const timeElapsed = (timestamp - previousTimestamp) / 16;
-
-  try {
-    // If mouse didn't move yet don't do anything
-    if (accelerationX != undefined && accelerationY != undefined) {
-      const velocityChangeX = accelerationX * timeElapsed;
-      const velocityChangeY = accelerationY * timeElapsed;
-      const frictionDeltaX = frictionX * timeElapsed;
-      const frictionDeltaY = frictionY * timeElapsed;
-
-      balls.forEach((ball) => {
-        if (velocityChangeX == 0) {
-          // No rotation, the plane is flat
-          // On flat surface friction can only slow down, but not reverse movement
-          ball.velocityX = slow(ball.velocityX, frictionDeltaX);
-        } else {
-          ball.velocityX = ball.velocityX + velocityChangeX;
-          ball.velocityX = Math.max(Math.min(ball.velocityX, 1.5), -1.5);
-          ball.velocityX =
-            ball.velocityX - Math.sign(velocityChangeX) * frictionDeltaX;
-          ball.velocityX = Math.minmax(ball.velocityX, maxVelocity);
-        }
-
-        if (velocityChangeY == 0) {
-          // No rotation, the plane is flat
-          // On flat surface friction can only slow down, but not reverse movement
-          ball.velocityY = slow(ball.velocityY, frictionDeltaY);
-        } else {
-          ball.velocityY = ball.velocityY + velocityChangeY;
-          ball.velocityY =
-            ball.velocityY - Math.sign(velocityChangeY) * frictionDeltaY;
-          ball.velocityY = Math.minmax(ball.velocityY, maxVelocity);
-        }
-
-        // Preliminary next ball position, only becomes true if no hit occurs
-        // Used only for hit testing, does not mean that the ball will reach this position
-        ball.nextX = ball.x + ball.velocityX;
-        ball.nextY = ball.y + ball.velocityY;
-
-        if (debugMode) console.log("tick", ball);
-
-        walls.forEach((wall, wi) => {
-          if (wall.horizontal) {
-            // Horizontal wall
-
-            if (
-              ball.nextY + ballSize / 2 >= wall.y - wallW / 2 &&
-              ball.nextY - ballSize / 2 <= wall.y + wallW / 2
-            ) {
-              // Ball got within the strip of the wall
-              // (not necessarily hit it, could be before or after)
-
-              const wallStart = {
-                x: wall.x,
-                y: wall.y,
-              };
-              const wallEnd = {
-                x: wall.x + wall.length,
-                y: wall.y,
-              };
-
-              if (
-                ball.nextX + ballSize / 2 >= wallStart.x - wallW / 2 &&
-                ball.nextX < wallStart.x
-              ) {
-                // Ball might hit the left cap of a horizontal wall
-                const distance = distance2D(wallStart, {
-                  x: ball.nextX,
-                  y: ball.nextY,
-                });
-                if (distance < ballSize / 2 + wallW / 2) {
-                  if (debugMode && wi > 4)
-                    console.warn("too close h head", distance, ball);
-
-                  // Ball hits the left cap of a horizontal wall
-                  const closest = closestItCanBe(wallStart, {
-                    x: ball.nextX,
-                    y: ball.nextY,
-                  });
-                  const rolled = rollAroundCap(wallStart, {
-                    x: closest.x,
-                    y: closest.y,
-                    velocityX: ball.velocityX,
-                    velocityY: ball.velocityY,
-                  });
-
-                  Object.assign(ball, rolled);
-                }
-              }
-
-              if (
-                ball.nextX - ballSize / 2 <= wallEnd.x + wallW / 2 &&
-                ball.nextX > wallEnd.x
-              ) {
-                // Ball might hit the right cap of a horizontal wall
-                const distance = distance2D(wallEnd, {
-                  x: ball.nextX,
-                  y: ball.nextY,
-                });
-                if (distance < ballSize / 2 + wallW / 2) {
-                  if (debugMode && wi > 4)
-                    console.warn("too close h tail", distance, ball);
-
-                  // Ball hits the right cap of a horizontal wall
-                  const closest = closestItCanBe(wallEnd, {
-                    x: ball.nextX,
-                    y: ball.nextY,
-                  });
-                  const rolled = rollAroundCap(wallEnd, {
-                    x: closest.x,
-                    y: closest.y,
-                    velocityX: ball.velocityX,
-                    velocityY: ball.velocityY,
-                  });
-
-                  Object.assign(ball, rolled);
-                }
-              }
-
-              if (ball.nextX >= wallStart.x && ball.nextX <= wallEnd.x) {
-                // The ball got inside the main body of the wall
-                if (ball.nextY < wall.y) {
-                  // Hit horizontal wall from top
-                  ball.nextY = wall.y - wallW / 2 - ballSize / 2;
-                } else {
-                  // Hit horizontal wall from bottom
-                  ball.nextY = wall.y + wallW / 2 + ballSize / 2;
-                }
-                ball.y = ball.nextY;
-                ball.velocityY = -ball.velocityY / 3;
-
-                if (debugMode && wi > 4)
-                  console.error("crossing h line, HIT", ball);
-              }
-            }
-          } else {
-            // Vertical wall
-
-            if (
-              ball.nextX + ballSize / 2 >= wall.x - wallW / 2 &&
-              ball.nextX - ballSize / 2 <= wall.x + wallW / 2
-            ) {
-              // Ball got within the strip of the wall
-              // (not necessarily hit it, could be before or after)
-
-              const wallStart = {
-                x: wall.x,
-                y: wall.y,
-              };
-              const wallEnd = {
-                x: wall.x,
-                y: wall.y + wall.length,
-              };
-
-              if (
-                ball.nextY + ballSize / 2 >= wallStart.y - wallW / 2 &&
-                ball.nextY < wallStart.y
-              ) {
-                // Ball might hit the top cap of a horizontal wall
-                const distance = distance2D(wallStart, {
-                  x: ball.nextX,
-                  y: ball.nextY,
-                });
-                if (distance < ballSize / 2 + wallW / 2) {
-                  if (debugMode && wi > 4)
-                    console.warn("too close v head", distance, ball);
-
-                  // Ball hits the left cap of a horizontal wall
-                  const closest = closestItCanBe(wallStart, {
-                    x: ball.nextX,
-                    y: ball.nextY,
-                  });
-                  const rolled = rollAroundCap(wallStart, {
-                    x: closest.x,
-                    y: closest.y,
-                    velocityX: ball.velocityX,
-                    velocityY: ball.velocityY,
-                  });
-
-                  Object.assign(ball, rolled);
-                }
-              }
-
-              if (
-                ball.nextY - ballSize / 2 <= wallEnd.y + wallW / 2 &&
-                ball.nextY > wallEnd.y
-              ) {
-                // Ball might hit the bottom cap of a horizontal wall
-                const distance = distance2D(wallEnd, {
-                  x: ball.nextX,
-                  y: ball.nextY,
-                });
-                if (distance < ballSize / 2 + wallW / 2) {
-                  if (debugMode && wi > 4)
-                    console.warn("too close v tail", distance, ball);
-
-                  // Ball hits the right cap of a horizontal wall
-                  const closest = closestItCanBe(wallEnd, {
-                    x: ball.nextX,
-                    y: ball.nextY,
-                  });
-                  const rolled = rollAroundCap(wallEnd, {
-                    x: closest.x,
-                    y: closest.y,
-                    velocityX: ball.velocityX,
-                    velocityY: ball.velocityY,
-                  });
-
-                  Object.assign(ball, rolled);
-                }
-              }
-
-              if (ball.nextY >= wallStart.y && ball.nextY <= wallEnd.y) {
-                // The ball got inside the main body of the wall
-                if (ball.nextX < wall.x) {
-                  // Hit vertical wall from left
-                  ball.nextX = wall.x - wallW / 2 - ballSize / 2;
-                } else {
-                  // Hit vertical wall from right
-                  ball.nextX = wall.x + wallW / 2 + ballSize / 2;
-                }
-                ball.x = ball.nextX;
-                ball.velocityX = -ball.velocityX / 3;
-
-                if (debugMode && wi > 4)
-                  console.error("crossing v line, HIT", ball);
-              }
-            }
-          }
-        });
-
-        // Detect is a ball fell into a hole
-        if (hardMode) {
-          holes.forEach((hole, hi) => {
-            const distance = distance2D(hole, {
-              x: ball.nextX,
-              y: ball.nextY,
-            });
-
-            if (distance <= holeSize / 2) {
-              // The ball fell into a hole
-              holeElements[hi].style.backgroundColor = "red";
-              throw Error("The ball fell into a hole");
-            }
-          });
-        }
-
-        // Adjust ball metadata
-        ball.x = ball.x + ball.velocityX;
-        ball.y = ball.y + ball.velocityY;
-      });
-
-      // Move balls to their new position on the UI
-      balls.forEach(({ x, y }, index) => {
-        ballElements[index].style.cssText = `left: ${x}px; top: ${y}px; `;
-      });
-    }
-
-    // Win detection
-    if (
-      balls.every(
-        (ball) => distance2D(ball, { x: 350 / 2, y: 315 / 2 }) < 65 / 2
-      )
-    ) {
-      noteElement.innerHTML = `Congrats, you did it!
-          ${!hardMode ? "<p>Press H for hard mode</p>" : ""}
-          <p>
-            Follow me
-            <a href="https://twitter.com/HunorBorbely" , target="_blank"
-              >@HunorBorbely</a
-            >
-          </p>`;
-      noteElement.style.opacity = 1;
-      gameInProgress = false;
-    } else {
-      previousTimestamp = timestamp;
-      window.requestAnimationFrame(main);
-    }
-  } catch (error) {
-    if (error.message == "The ball fell into a hole") {
-      noteElement.innerHTML = `A ball fell into a black hole! Press space to reset the game.
-          <p>
-           Back to easy? Press E
-          </p>`;
-      noteElement.style.opacity = 1;
-      gameInProgress = false;
-    } else throw error;
-  }
-}
+  document.getElementById("restartBtn").onclick = () => startLevel();
+  const un = AK.store.get("maze.unlocked", 1);
+  n = 6; nr = 6; resize();
+  AK.show({ icon: "🌀", title: "Neon Labyrinth", html: "Every level is a brand-new random maze that grows bigger. From level 3, watch out for holes!", buttons: [{ label: "▶ Level 1", onClick: () => { level = 1; startLevel(); } }, ...(un > 1 ? [{ label: `⏩ Continue at level ${un}`, ghost: true, onClick: () => { level = un; startLevel(); } }] : [])] });
+})();

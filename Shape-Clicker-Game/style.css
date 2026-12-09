@@ -1,23 +1,13 @@
-body {
-  background: black;
-  color: white;
-}
-
-/* JavaScript */
-.message {
-  text-align: center;
-  padding: 10px;
-  font-size: 2rem;
-}
-
-.box {
-  width: 100px;
-  height: 100px;
-  position: relative;
-  top: 50px;
-  left: 20%;
-  background-color: cornsilk;
-  border: 1px solid black;
-  font-size: 1.5em;
-  line-height: 100px;
-}
+.rule { text-align: center; padding: 10px; border-radius: 999px; font-weight: 700; }
+.stage { aspect-ratio: 4 / 3; width: 100%; max-height: calc(100dvh - 200px); background: rgba(5, 10, 30, .6); touch-action: manipulation; cursor: crosshair; }
+@media (max-aspect-ratio: 3/4) { .stage { aspect-ratio: 3 / 4; } }
+.msg { position: absolute; inset: 0; display: grid; place-items: center; font-size: 1.4rem; font-weight: 700; color: rgba(255,255,255,.6); pointer-events: none; text-align: center; padding: 20px; }
+.shape { position: absolute; animation: appear .12s ease-out; box-shadow: 0 0 30px var(--c); }
+@keyframes appear { from { transform: scale(0); } }
+.shape.circle { border-radius: 50%; }
+.shape.square { border-radius: 14%; }
+.shape.tri { clip-path: polygon(50% 0, 100% 100%, 0 100%); box-shadow: none; }
+.shape.star { clip-path: polygon(50% 0, 61% 35%, 98% 35%, 68% 57%, 79% 91%, 50% 70%, 21% 91%, 32% 57%, 2% 35%, 39% 35%); box-shadow: none; }
+.shape.diamond { clip-path: polygon(50% 0, 100% 50%, 50% 100%, 0 50%); box-shadow: none; }
+.t { padding: 4px 10px; border-radius: 999px; font-size: .82rem; background: rgba(255,255,255,.1); font-variant-numeric: tabular-nums; }
+.t.fast { background: rgba(74,222,128,.3); } .t.slow { background: rgba(250,204,21,.25); } .t.miss { background: rgba(239,68,68,.35); }

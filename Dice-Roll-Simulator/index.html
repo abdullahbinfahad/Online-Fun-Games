@@ -1,21 +1,39 @@
 <!DOCTYPE html>
-<html lang="en">
-  <head>
-    <meta charset="UTF-8" />
-    <meta http-equiv="X-UA-Compatible" content="IE=edge" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>ABF_ Dice Roll Simulator</title>
-
-    <link rel="stylesheet" href="style.css" />
-  </head>
-  <body>
-    <h1>Dice Roll Simulator</h1>
-    <div class="dice" id="dice">&#9860;</div>
-    <button id="roll-button">Roll Dice</button>
-    <ul id="roll-history">
-      <!-- <li>Roll 1: <span>&#9856;</span></li>
-      <li>Roll 2: <span>&#9860;</span></li> -->
-    </ul>
-    <script src="index.js"></script>
-  </body>
+<html lang="en" data-game="Dice-Roll-Simulator">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="theme-color" content="#1a0808">
+  <title>Dice King Challenge</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🎮</text></svg>">
+  <link rel="stylesheet" href="../assets/arcade.css">
+  <link rel="stylesheet" href="style.css">
+  <style>:root{--g1:#e11d48;--g2:#fb923c;--bg:#1a0808;--w:720px}</style>
+</head>
+<body class="noselect">
+  <div class="app center">
+    <div id="bar"></div>
+    <div class="row"><div id="modeSeg"></div></div>
+    <section id="pig">
+      <div class="scores">
+        <div class="pl glass" id="pYou"><small>YOU</small><b id="sYou">0</b><div class="meter"><i id="mYou"></i></div></div>
+        <div class="pl glass" id="pCpu"><small id="cpuName">CPU</small><b id="sCpu">0</b><div class="meter"><i id="mCpu"></i></div></div>
+      </div>
+      <div class="turn glass">Turn total: <b id="turnPts">0</b> · first to <b id="goalPts">50</b></div>
+    </section>
+    <div class="tray" id="tray"></div>
+    <div class="sum" id="sum"></div>
+    <div class="row" id="pigBtns">
+      <button class="btn" id="rollBtn">🎲 Roll</button>
+      <button class="btn ghost" id="holdBtn">✋ Hold</button>
+    </div>
+    <div class="row" id="freeBtns" hidden>
+      <button class="btn ghost small" id="minus">−</button><span id="nDice">2 dice</span><button class="btn ghost small" id="plus">+</button>
+      <button class="btn" id="freeRoll">🎲 Roll</button>
+    </div>
+    <p class="hint" id="help"></p>
+  </div>
+  <script src="../assets/arcade.js"></script>
+  <script src="script.js"></script>
+</body>
 </html>
