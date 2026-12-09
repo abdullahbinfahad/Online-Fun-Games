@@ -2,808 +2,863 @@
 <html lang="en">
 <head>
     <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
     <title>🎬 ENTERTAINMENT- ABDULLAH BIN FAHAD</title>
+    <meta name="description" content="DJ Fahad Zone: 30 free browser games you can play instantly on phone or PC. Level up, earn badges, spin for a random game, plus jokes and cinema." />
+    <meta name="theme-color" content="#0b0820" />
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🎮</text></svg>" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;500;700;900&display=swap" rel="stylesheet" />
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
+    <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&display=swap" rel="stylesheet" />
 
     <style>
         :root {
-            --bg-dark: #0a0a12;
-            --card-bg: rgba(18, 18, 32, 0.6);
-            --neon-blue: #00f0ff;
-            --neon-purple: #b300ff;
-            --neon-pink: #ff00a6;
-            --text-primary: #ffffff;
-            --text-secondary: #a0a0c0;
-            --glass-border: rgba(255, 255, 255, 0.1);
-            --shadow-glow: 0 0 20px rgba(0, 240, 255, 0.2);
+            --bg: #0b0820;
+            --a1: #8b5cf6;
+            --a2: #22d3ee;
+            --a3: #f472b6;
+            --a4: #facc15;
+            --text: #ffffff;
+            --muted: rgba(255, 255, 255, 0.68);
+            --glass: rgba(255, 255, 255, 0.08);
+            --glass-strong: rgba(255, 255, 255, 0.14);
+            --stroke: rgba(255, 255, 255, 0.16);
+            --blur: blur(18px) saturate(160%);
+            --radius: 24px;
+            --ease: cubic-bezier(.2, .8, .2, 1);
         }
-        * {
-            margin: 0;
-            padding: 0;
-            box-sizing: border-box;
-            transition: all 0.3s ease;
-        }
+        [data-theme="sunset"] { --bg: #1a0712; --a1: #fb7185; --a2: #fb923c; --a3: #f472b6; --a4: #fde047; }
+        [data-theme="aurora"] { --bg: #03140f; --a1: #34d399; --a2: #22d3ee; --a3: #a3e635; --a4: #f0abfc; }
+        [data-theme="ocean"]  { --bg: #04122a; --a1: #3b82f6; --a2: #06b6d4; --a3: #818cf8; --a4: #5eead4; }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        html { scroll-behavior: smooth; -webkit-text-size-adjust: 100%; }
         body {
-            font-family: 'Orbitron', sans-serif;
-            background: var(--bg-dark);
-            color: var(--text-primary);
+            font-family: 'Fredoka', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+            background: var(--bg);
+            color: var(--text);
             min-height: 100vh;
             overflow-x: hidden;
-            background-image: radial-gradient(circle at 10% 20%, rgba(179, 0, 255, 0.05) 0%, transparent 50%),
-                radial-gradient(circle at 90% 80%, rgba(0, 240, 255, 0.05) 0%, transparent 50%);
+            transition: background .6s ease;
+            -webkit-tap-highlight-color: transparent;
+        }
+        a { color: inherit; text-decoration: none; }
+        button { font: inherit; color: inherit; cursor: pointer; border: 0; background: none; }
+        :focus-visible { outline: 3px solid var(--a2); outline-offset: 3px; border-radius: 12px; }
+
+        /* ---------- animated background blobs (GPU friendly) ---------- */
+        .bg { position: fixed; inset: 0; z-index: -1; overflow: hidden; pointer-events: none; }
+        .blob {
+            position: absolute; width: 60vmax; height: 60vmax; border-radius: 50%;
+            opacity: .55; will-change: transform;
+            animation: float 22s ease-in-out infinite alternate;
+        }
+        .blob.b1 { background: radial-gradient(circle, var(--a1) 0%, transparent 62%); top: -20vmax; left: -15vmax; }
+        .blob.b2 { background: radial-gradient(circle, var(--a2) 0%, transparent 62%); bottom: -25vmax; right: -15vmax; animation-duration: 26s; animation-delay: -6s; }
+        .blob.b3 { background: radial-gradient(circle, var(--a3) 0%, transparent 62%); top: 30%; left: 40%; width: 45vmax; height: 45vmax; opacity: .35; animation-duration: 30s; animation-delay: -12s; }
+        @keyframes float {
+            0% { transform: translate3d(0, 0, 0) scale(1); }
+            50% { transform: translate3d(8vw, 6vh, 0) scale(1.12); }
+            100% { transform: translate3d(-6vw, -4vh, 0) scale(.95); }
+        }
+        .bg::after {
+            content: ''; position: absolute; inset: 0;
+            background-image: radial-gradient(rgba(255,255,255,.08) 1px, transparent 1px);
+            background-size: 26px 26px;
+            mask-image: linear-gradient(to bottom, #000, transparent 85%);
+            -webkit-mask-image: linear-gradient(to bottom, #000, transparent 85%);
         }
 
-        .loader {
-            position: fixed;
-            inset: 0;
-            z-index: 9999;
-            background: var(--bg-dark);
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            transition: opacity 0.8s ease, visibility 0.8s;
+        .glass {
+            background: var(--glass);
+            border: 1px solid var(--stroke);
+            backdrop-filter: var(--blur);
+            -webkit-backdrop-filter: var(--blur);
+            box-shadow: 0 10px 40px rgba(0, 0, 0, .25), inset 0 1px 0 rgba(255, 255, 255, .12);
         }
-        .loader.hidden {
-            opacity: 0;
-            visibility: hidden;
-            pointer-events: none;
-        }
-        .loader-spinner {
-            width: 60px;
-            height: 60px;
-            border-radius: 50%;
-            border: 4px solid rgba(255, 255, 255, 0.1);
-            border-top: 4px solid var(--neon-blue);
-            animation: spin 1s linear infinite;
-            box-shadow: 0 0 30px var(--neon-blue);
-        }
-        @keyframes spin {
-            100% {
-                transform: rotate(360deg);
-            }
-        }
+        .wrap { max-width: 1320px; margin: 0 auto; padding: 0 clamp(14px, 3vw, 28px); }
 
-        /* --- SECTION 1: ENTERTAINMENT HERO HEADER --- */
-        .header {
-            text-align: center;
-            padding: 6rem 1.5rem 4rem;
+        /* ---------- top bar ---------- */
+        .topbar {
+            position: sticky; top: 0; z-index: 50;
+            padding: 10px 0; padding-top: max(10px, env(safe-area-inset-top));
+        }
+        .topbar .inner {
+            display: flex; align-items: center; gap: 10px;
+            padding: 8px 10px 8px 16px; border-radius: 999px;
+        }
+        .logo { font-weight: 700; font-size: 1.1rem; letter-spacing: .5px; display: flex; align-items: center; gap: 8px; white-space: nowrap; }
+        .logo .dot { width: 30px; height: 30px; border-radius: 10px; display: grid; place-items: center; background: linear-gradient(135deg, var(--a1), var(--a2)); font-size: 1rem; }
+        .spacer { flex: 1; }
+        .player {
+            display: flex; align-items: center; gap: 10px; padding: 5px 12px 5px 5px; border-radius: 999px;
+            background: rgba(255,255,255,.07); border: 1px solid var(--stroke); min-width: 0;
+        }
+        .lvl-badge {
+            width: 34px; height: 34px; border-radius: 50%; display: grid; place-items: center; flex: none;
+            font-weight: 700; font-size: .9rem; color: #111;
+            background: conic-gradient(var(--a4) calc(var(--p, 0) * 1%), rgba(255,255,255,.25) 0);
             position: relative;
-            overflow: hidden;
-            border-bottom: 2px solid rgba(255, 255, 255, 0.05);
         }
-        .header::before {
-            content: '';
-            position: absolute;
-            inset: 0;
-            z-index: 0;
-            pointer-events: none;
-            background: radial-gradient(circle at 50% 50%, rgba(255, 215, 0, 0.05) 0%, transparent 60%);
-            animation: heroSpotlight 5s infinite alternate ease-in-out;
+        .lvl-badge span { position: absolute; inset: 3px; border-radius: 50%; background: var(--bg); color: #fff; display: grid; place-items: center; }
+        .player-meta { line-height: 1.1; min-width: 0; }
+        .player-meta b { font-size: .85rem; font-weight: 600; display: block; white-space: nowrap; }
+        .player-meta small { font-size: .72rem; color: var(--muted); white-space: nowrap; }
+        .icon-btn {
+            width: 40px; height: 40px; border-radius: 50%; display: grid; place-items: center; font-size: 1.1rem; flex: none;
+            background: rgba(255,255,255,.07); border: 1px solid var(--stroke);
+            transition: transform .2s var(--ease), background .2s;
         }
-        @keyframes heroSpotlight {
-            0% {
-                opacity: 0.5;
-                transform: scale(1);
-            }
-            100% {
-                opacity: 1;
-                transform: scale(1.3);
-            }
-        }
-        .header * {
-            position: relative;
-            z-index: 1;
-        }
-        .header h1 {
-            font-size: clamp(2.5rem, 8vw, 5rem);
-            font-weight: 900;
-            background: linear-gradient(135deg, #ffd700, #ff0000, var(--neon-pink), #ffd700);
-            background-size: 300% 300%;
-            -webkit-background-clip: text;
-            -webkit-text-fill-color: transparent;
-            animation: gradientMove 6s ease-in-out infinite;
-            text-shadow: 0 0 40px rgba(255, 0, 0, 0.4);
-            line-height: 1.2;
-        }
-        @keyframes gradientMove {
-            0% {
-                background-position: 0% 50%;
-            }
-            50% {
-                background-position: 100% 50%;
-            }
-            100% {
-                background-position: 0% 50%;
-            }
-        }
-        .header p {
-            color: var(--text-secondary);
-            margin-top: 0.5rem;
-            font-size: 1rem;
-            letter-spacing: 2px;
-            color: #fff;
-            text-shadow: 0 0 10px rgba(255, 255, 255, 0.2);
-        }
+        .icon-btn:hover { background: rgba(255,255,255,.16); transform: translateY(-2px) rotate(-6deg); }
+        .icon-btn:active { transform: scale(.92); }
 
-        /* --- SECTION 2 & 3: ZONE BANNERS (Jokes & Cinema) --- */
-        .zone-banner {
-            max-width: 1400px;
-            margin: 2.5rem auto;
-            padding: 3rem 2rem;
-            border-radius: 32px;
-            text-align: center;
-            position: relative;
-            overflow: hidden;
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            justify-content: center;
-            backdrop-filter: blur(10px);
-            border: 1px solid var(--glass-border);
-            text-decoration: none;
-            color: #fff;
-            min-height: 200px;
-            gap: 1rem;
+        /* ---------- hero ---------- */
+        .hero { text-align: center; padding: clamp(28px, 7vw, 72px) 0 clamp(18px, 4vw, 36px); }
+        .hero .kicker {
+            display: inline-flex; gap: 8px; align-items: center; padding: 6px 14px; border-radius: 999px;
+            font-size: .8rem; letter-spacing: 2px; font-weight: 600;
         }
-        .zone-banner h2 {
-            font-size: clamp(2rem, 4vw, 3rem);
-            font-weight: 900;
-            letter-spacing: 1px;
-            z-index: 2;
+        .hero h1 {
+            font-size: clamp(2.4rem, 9vw, 5.6rem); font-weight: 700; line-height: 1.02; margin: 16px 0 10px;
+            letter-spacing: -1px;
         }
-        .zone-banner p {
-            font-size: 0.9rem;
-            z-index: 2;
-            opacity: 0.9;
+        .hero h1 .grad {
+            background: linear-gradient(100deg, var(--a4), var(--a3), var(--a1), var(--a2), var(--a4));
+            background-size: 300% 100%;
+            -webkit-background-clip: text; background-clip: text; color: transparent;
+            animation: shine 8s linear infinite;
         }
-        .zone-banner .zone-btn {
-            background: rgba(255, 255, 255, 0.1);
-            padding: 0.8rem 2.5rem;
-            border-radius: 50px;
-            border: 2px solid #fff;
-            color: #fff;
-            font-weight: 700;
-            font-size: 0.9rem;
-            letter-spacing: 1px;
-            z-index: 2;
-            transition: 0.3s;
-            margin-top: 0.5rem;
+        @keyframes shine { to { background-position: 300% 0; } }
+        .hero h1 .wave { display: inline-block; animation: wave 2.4s ease-in-out infinite; transform-origin: 70% 70%; }
+        @keyframes wave { 0%, 60%, 100% { transform: rotate(0); } 10%, 30% { transform: rotate(14deg); } 20% { transform: rotate(-8deg); } 40% { transform: rotate(10deg); } }
+        .hero p.sub { color: var(--muted); font-size: clamp(.9rem, 2.4vw, 1.15rem); letter-spacing: 3px; font-weight: 500; }
+        .hero-actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; margin-top: 26px; }
+        .btn {
+            display: inline-flex; align-items: center; gap: 8px; padding: 13px 22px; border-radius: 999px;
+            font-weight: 600; font-size: 1rem; transition: transform .25s var(--ease), box-shadow .25s, background .25s;
         }
-        .zone-banner:hover .zone-btn {
-            background: #fff;
-            color: #000;
-            transform: scale(1.05);
-            box-shadow: 0 0 20px rgba(255, 255, 255, 0.5);
-        }
-        .zone-banner:hover {
-            transform: translateY(-4px);
-        }
+        .btn-primary { background: linear-gradient(135deg, var(--a1), var(--a3)); box-shadow: 0 8px 30px color-mix(in srgb, var(--a1) 55%, transparent); }
+        .btn-primary:hover { transform: translateY(-3px) scale(1.03); }
+        .btn-ghost { background: var(--glass-strong); border: 1px solid var(--stroke); }
+        .btn-ghost:hover { background: rgba(255,255,255,.2); transform: translateY(-3px); }
+        .btn:active { transform: scale(.96); }
+        .stats { display: flex; justify-content: center; gap: 10px; flex-wrap: wrap; margin-top: 26px; }
+        .stat { padding: 10px 18px; border-radius: 18px; min-width: 104px; }
+        .stat b { display: block; font-size: 1.45rem; font-weight: 700; }
+        .stat small { color: var(--muted); font-size: .78rem; letter-spacing: 1px; }
 
-        /* Jokes Zone Visuals */
-        .zone-jokes {
-            background: linear-gradient(135deg, #2a0a0a 0%, #4a1515 50%, #1a0a0a 100%);
-            border-color: #ffd700;
-            background-image: repeating-linear-gradient(45deg, rgba(255, 215, 0, 0.05) 0px, rgba(255, 215, 0, 0.05) 1px, transparent 1px, transparent 10px);
-        }
-        .zone-jokes::after {
-            content: '😂';
-            position: absolute;
-            right: -50px;
-            bottom: -50px;
-            font-size: 15rem;
-            opacity: 0.1;
-            z-index: 1;
-            pointer-events: none;
-        }
+        /* ---------- section headers ---------- */
+        .sec-head { display: flex; align-items: end; justify-content: space-between; gap: 10px; margin: 34px 0 14px; }
+        .sec-head h2 { font-size: clamp(1.25rem, 3.2vw, 1.7rem); font-weight: 700; }
+        .sec-head p { color: var(--muted); font-size: .9rem; }
 
-        /* Cinema Zone Visuals (IMAX / Hollywood Vibe) */
-        .zone-cinema {
-            background: #000;
-            border-color: #ff0000;
+        /* ---------- daily + jokes row ---------- */
+        .duo { display: grid; grid-template-columns: 1.15fr 1fr; gap: 16px; }
+        .daily {
+            border-radius: var(--radius); padding: 22px; display: flex; gap: 18px; align-items: center; position: relative; overflow: hidden;
         }
-        .zone-cinema::before {
-            content: '';
-            position: absolute;
-            inset: 0;
-            z-index: 1;
-            pointer-events: none;
-            background: radial-gradient(circle at 50% 50%, rgba(255, 255, 255, 0.15) 0%, transparent 70%);
-            animation: cinemaSpotlight 4s infinite ease-in-out alternate;
+        .daily .art { width: 96px; height: 96px; border-radius: 24px; flex: none; display: grid; place-items: center; font-size: 3rem; }
+        .daily .tag { font-size: .75rem; letter-spacing: 2px; color: var(--a4); font-weight: 600; }
+        .daily h3 { font-size: 1.4rem; margin: 2px 0 4px; }
+        .daily p { color: var(--muted); font-size: .9rem; margin-bottom: 12px; }
+        .daily .done { color: #86efac; font-weight: 600; font-size: .9rem; }
+        .zone {
+            border-radius: var(--radius); padding: 22px; position: relative; overflow: hidden; display: flex; flex-direction: column; justify-content: center; gap: 6px;
+            transition: transform .3s var(--ease);
         }
-        @keyframes cinemaSpotlight {
-            0% {
-                opacity: 0.3;
-                transform: scale(1);
-            }
-            100% {
-                opacity: 1;
-                transform: scale(1.6);
-            }
-        }
-        .zone-cinema::after {
-            content: '🎬';
-            position: absolute;
-            left: -30px;
-            top: -30px;
-            font-size: 8rem;
-            opacity: 0.1;
-            z-index: 1;
-            pointer-events: none;
-            transform: rotate(-15deg);
-        }
+        .zone:hover { transform: translateY(-4px); }
+        .zone h3 { font-size: 1.5rem; }
+        .zone p { color: var(--muted); font-size: .92rem; }
+        .zone .go { margin-top: 8px; align-self: flex-start; padding: 9px 18px; border-radius: 999px; background: #fff; color: #111; font-weight: 600; font-size: .9rem; }
+        .zone .big { position: absolute; right: -14px; bottom: -26px; font-size: 7.5rem; opacity: .22; transform: rotate(-12deg); pointer-events: none; transition: transform .4s var(--ease); }
+        .zone:hover .big { transform: rotate(4deg) scale(1.1); }
+        .zone-jokes { background: linear-gradient(135deg, rgba(250, 204, 21, .22), rgba(244, 114, 182, .16)); }
+        .zone-cinema { background: linear-gradient(135deg, rgba(239, 68, 68, .25), rgba(0, 0, 0, .3)); }
+        .zone-more { background: linear-gradient(135deg, rgba(34, 211, 238, .22), rgba(139, 92, 246, .2)); }
 
-        /* --- SECTION 4: GAME GRID CONTROLS --- */
-        .controls {
-            max-width: 1400px;
-            margin: 3rem auto 2rem;
-            padding: 0 1rem;
-            display: flex;
-            flex-wrap: wrap;
-            gap: 1rem;
-            justify-content: center;
+        /* ---------- continue playing ---------- */
+        .rail { display: flex; gap: 10px; overflow-x: auto; padding: 4px 2px 10px; scrollbar-width: none; scroll-snap-type: x mandatory; }
+        .rail::-webkit-scrollbar { display: none; }
+        .pill {
+            flex: none; display: flex; align-items: center; gap: 10px; padding: 8px 16px 8px 8px; border-radius: 999px; scroll-snap-align: start;
+            transition: transform .2s var(--ease);
         }
-        .search-wrap {
-            flex: 1;
-            min-width: 250px;
-            position: relative;
-            background: var(--card-bg);
-            border-radius: 50px;
-            backdrop-filter: blur(10px);
-            border: 1px solid var(--glass-border);
-            padding: 0.5rem 1.5rem;
-            display: flex;
-            align-items: center;
-            box-shadow: var(--shadow-glow);
-        }
-        .search-wrap i {
-            color: var(--text-secondary);
-        }
-        .search-wrap input {
-            background: transparent;
-            border: none;
-            padding: 0.8rem;
-            width: 100%;
-            color: #fff;
-            font-family: inherit;
-            outline: none;
-        }
+        .pill:hover { transform: translateY(-3px); }
+        .pill .mini { width: 38px; height: 38px; border-radius: 50%; display: grid; place-items: center; font-size: 1.2rem; overflow: hidden; }
+        .pill .mini img { width: 100%; height: 100%; object-fit: cover; }
+        .pill b { font-weight: 600; font-size: .9rem; white-space: nowrap; }
+        .pill small { display: block; color: var(--muted); font-size: .72rem; }
 
-        .category-nav {
-            display: flex;
-            flex-wrap: wrap;
-            gap: 0.6rem;
-            justify-content: center;
-            margin-bottom: 2rem;
+        /* ---------- controls ---------- */
+        .controls { position: sticky; top: 70px; z-index: 40; padding: 10px; border-radius: 22px; display: grid; gap: 10px; }
+        .row { display: flex; gap: 10px; align-items: center; }
+        .search { flex: 1; display: flex; align-items: center; gap: 8px; padding: 0 14px; border-radius: 999px; background: rgba(0,0,0,.25); border: 1px solid var(--stroke); min-width: 0; }
+        .search input { flex: 1; min-width: 0; background: transparent; border: 0; outline: 0; color: #fff; font: inherit; font-size: 16px; padding: 11px 0; }
+        .search input::placeholder { color: rgba(255,255,255,.5); }
+        .search kbd { font-family: inherit; font-size: .72rem; padding: 2px 8px; border-radius: 6px; border: 1px solid var(--stroke); color: var(--muted); }
+        .select {
+            appearance: none; -webkit-appearance: none; font: inherit; font-size: .9rem; color: #fff; padding: 11px 34px 11px 14px; border-radius: 999px;
+            background: rgba(0,0,0,.25) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8'%3E%3Cpath d='M1 1l5 5 5-5' stroke='white' stroke-width='2' fill='none'/%3E%3C/svg%3E") no-repeat right 14px center;
+            border: 1px solid var(--stroke); cursor: pointer;
         }
-        .category-btn {
-            background: var(--card-bg);
-            color: var(--text-secondary);
-            padding: 0.6rem 1.5rem;
-            border-radius: 30px;
-            cursor: pointer;
-            border: 1px solid transparent;
-            font-family: inherit;
-            font-weight: 700;
-            font-size: 0.85rem;
-            backdrop-filter: blur(4px);
+        .select option { color: #111; }
+        .toggle { display: inline-flex; align-items: center; gap: 6px; padding: 10px 14px; border-radius: 999px; border: 1px solid var(--stroke); background: rgba(0,0,0,.25); font-size: .88rem; white-space: nowrap; transition: background .2s; }
+        .toggle[aria-pressed="true"] { background: linear-gradient(135deg, var(--a1), var(--a2)); border-color: transparent; }
+        .chips { display: flex; gap: 8px; overflow-x: auto; scrollbar-width: none; padding-bottom: 2px; }
+        .chips::-webkit-scrollbar { display: none; }
+        .chip {
+            flex: none; padding: 8px 14px; border-radius: 999px; font-size: .88rem; font-weight: 500;
+            background: rgba(255,255,255,.06); border: 1px solid var(--stroke);
+            transition: transform .2s var(--ease), background .2s;
         }
-        .category-btn:hover,
-        .category-btn.active {
-            background: rgba(0, 240, 255, 0.1);
-            color: #fff;
-            border-color: var(--neon-blue);
-            box-shadow: 0 0 15px rgba(0, 240, 255, 0.2);
-            transform: translateY(-2px);
-        }
+        .chip:hover { transform: translateY(-2px); background: rgba(255,255,255,.14); }
+        .chip.active { background: #fff; color: #111; border-color: #fff; }
+        .chip .n { opacity: .6; font-size: .78rem; margin-left: 3px; }
 
-        /* --- GAME GRID --- */
-        .game-grid {
-            max-width: 1400px;
-            margin: 0 auto;
-            padding: 0 1rem 4rem;
-            display: grid;
-            grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
-            gap: 1.8rem;
+        /* ---------- game grid ---------- */
+        .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 18px; margin-top: 18px; }
+        .card {
+            position: relative; border-radius: var(--radius); overflow: hidden;
+            background: rgba(255,255,255,.07); border: 1px solid var(--stroke);
+            backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
+            transform: perspective(800px) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg)) translateY(var(--ty, 0));
+            transition: transform .35s var(--ease), border-color .3s, box-shadow .3s;
+            animation: pop .5s var(--ease) both; animation-delay: calc(var(--i, 0) * 30ms);
         }
-        .game-card {
-            background: var(--card-bg);
-            border-radius: 24px;
-            overflow: hidden;
-            border: 1px solid var(--glass-border);
-            backdrop-filter: blur(10px);
-            text-decoration: none;
-            color: #fff;
-            display: flex;
-            flex-direction: column;
-            position: relative;
-            transform: translateY(0);
-            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.3);
+        @keyframes pop { from { opacity: 0; transform: translateY(18px) scale(.96); } }
+        .card:hover { --ty: -6px; border-color: rgba(255,255,255,.35); box-shadow: 0 18px 50px color-mix(in srgb, var(--c1, var(--a1)) 40%, transparent); }
+        .card-link { display: flex; flex-direction: column; height: 100%; }
+        .thumb { aspect-ratio: 16 / 10; position: relative; overflow: hidden; display: grid; place-items: center; background: linear-gradient(135deg, var(--c1), var(--c2)); }
+        .thumb img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; transition: transform .6s var(--ease); }
+        .thumb .emoji { font-size: clamp(3rem, 8vw, 4.4rem); filter: drop-shadow(0 8px 14px rgba(0,0,0,.3)); transition: transform .5s var(--ease); }
+        .thumb::after { content: ''; position: absolute; inset: 0; background: radial-gradient(circle at 30% 20%, rgba(255,255,255,.35), transparent 45%); pointer-events: none; }
+        .card:hover .thumb img { transform: scale(1.08); }
+        .card:hover .thumb .emoji { transform: scale(1.18) rotate(-8deg); }
+        .badge {
+            position: absolute; top: 10px; left: 10px; z-index: 2; padding: 4px 10px; border-radius: 999px; font-size: .68rem; font-weight: 700; letter-spacing: 1px;
+            background: var(--a3); color: #fff; box-shadow: 0 4px 14px rgba(0,0,0,.25);
         }
-        .game-card:hover {
-            transform: translateY(-8px) scale(1.02);
-            border-color: var(--neon-blue);
-            box-shadow: 0 12px 40px rgba(0, 240, 255, 0.25);
+        .badge.daily-b { left: auto; right: 52px; background: var(--a4); color: #111; }
+        .phone-badge {
+            position: absolute; bottom: 10px; right: 10px; z-index: 2; padding: 4px 10px; border-radius: 999px; font-size: .7rem; font-weight: 600;
+            background: rgba(0,0,0,.55); color: #4ade80; border: 1px solid rgba(74,222,128,.6);
+            backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px);
         }
-        .game-card .img-wrap {
-            width: 100%;
-            height: 180px;
-            overflow: hidden;
-            background: #16162a;
-            position: relative;
-            display: flex;
-            align-items: center;
-            justify-content: center;
+        .info { padding: 14px 16px 16px; display: flex; flex-direction: column; gap: 4px; flex: 1; }
+        .info h3 { font-size: 1.05rem; font-weight: 600; line-height: 1.2; }
+        .info .desc { color: var(--muted); font-size: .83rem; line-height: 1.35; }
+        .meta { display: flex; align-items: center; justify-content: space-between; margin-top: auto; padding-top: 10px; gap: 8px; }
+        .cat { font-size: .74rem; color: var(--muted); padding: 3px 10px; border-radius: 999px; background: rgba(255,255,255,.07); }
+        .play {
+            font-size: .82rem; font-weight: 700; letter-spacing: 1px; padding: 7px 14px; border-radius: 999px; color: #111;
+            background: linear-gradient(135deg, #fff, #e9e9ff); transition: transform .2s var(--ease);
         }
-        .game-card img {
-            width: 100%;
-            height: 100%;
-            object-fit: cover;
-            transition: transform 0.6s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+        .card:hover .play { transform: translateX(3px); }
+        .plays { font-size: .72rem; color: var(--a4); }
+        .fav {
+            position: absolute; top: 8px; right: 8px; z-index: 3; width: 38px; height: 38px; border-radius: 50%;
+            display: grid; place-items: center; font-size: 1.05rem;
+            background: rgba(0,0,0,.4); border: 1px solid rgba(255,255,255,.25);
+            backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px);
+            transition: transform .2s var(--ease);
         }
-        .game-card:hover img {
-            transform: scale(1.1);
-        }
+        .fav:hover { transform: scale(1.12); }
+        .fav.on { animation: heart .45s var(--ease); }
+        @keyframes heart { 40% { transform: scale(1.4); } }
+        .empty { grid-column: 1 / -1; text-align: center; padding: 50px 20px; border-radius: var(--radius); color: var(--muted); }
+        .empty .e { font-size: 3rem; display: block; margin-bottom: 8px; }
 
-        .game-card .badge {
-            position: absolute;
-            top: 12px;
-            right: 12px;
-            background: var(--neon-pink);
-            color: #fff;
-            padding: 0.3rem 0.8rem;
-            border-radius: 20px;
-            font-size: 0.7rem;
-            font-weight: 700;
-            text-transform: uppercase;
-            z-index: 2;
-        }
-        .game-card .phone-badge {
-            position: absolute;
-            bottom: 12px;
-            right: 12px;
-            background: rgba(0, 0, 0, 0.7);
-            color: #00ff00;
-            padding: 0.3rem 0.8rem;
-            border-radius: 20px;
-            font-size: 0.7rem;
-            border: 1px solid #00ff00;
-            font-weight: 700;
-            backdrop-filter: blur(4px);
-            z-index: 2;
-            display: flex;
-            align-items: center;
-            gap: 5px;
-        }
+        /* ---------- achievements ---------- */
+        .ach-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); gap: 12px; }
+        .ach { padding: 14px; border-radius: 18px; display: flex; gap: 12px; align-items: center; transition: transform .2s; }
+        .ach .ic { font-size: 1.7rem; width: 46px; height: 46px; border-radius: 14px; display: grid; place-items: center; background: rgba(255,255,255,.08); flex: none; }
+        .ach b { font-size: .9rem; font-weight: 600; display: block; }
+        .ach small { color: var(--muted); font-size: .74rem; line-height: 1.25; display: block; }
+        .ach.locked { opacity: .45; filter: grayscale(1); }
+        .ach.unlocked .ic { background: linear-gradient(135deg, var(--a4), var(--a3)); }
 
-        .game-card .info {
-            padding: 1.2rem 1.5rem 1.5rem;
-            flex: 1;
-            display: flex;
-            flex-direction: column;
-        }
-        .game-card h3 {
-            font-size: 1.1rem;
-            font-weight: 700;
-            letter-spacing: 1px;
-        }
-        .game-card .cat-tag {
-            font-size: 0.7rem;
-            color: var(--text-secondary);
-            margin-top: 0.3rem;
-        }
-        .game-card .play-icon {
-            margin-top: auto;
-            align-self: flex-start;
-            background: var(--neon-blue);
-            color: var(--bg-dark);
-            padding: 0.4rem 1.2rem;
-            border-radius: 20px;
-            font-size: 0.7rem;
-            font-weight: 700;
-            letter-spacing: 1px;
-            margin-top: 1rem;
-        }
-        .game-card:hover .play-icon {
-            background: #fff;
-        }
+        .zones3 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 16px; }
 
-        /* --- SECTION 5: EXTERNAL GAMES (1000+) --- */
-        .ext-games-banner {
-            max-width: 1400px;
-            margin: 0 auto 5rem;
-            padding: 3rem 2rem;
-            border-radius: 32px;
-            text-align: center;
-            background: linear-gradient(135deg, #0a1a2c, #0a0a12);
-            border: 2px solid var(--neon-blue);
-            text-decoration: none;
-            color: #fff;
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            gap: 1rem;
-            box-shadow: 0 0 30px rgba(0, 240, 255, 0.2);
-            transition: 0.4s;
-        }
-        .ext-games-banner:hover {
-            transform: scale(1.02);
-            box-shadow: 0 0 60px rgba(0, 240, 255, 0.4);
-        }
-        .ext-games-banner h2 {
-            font-size: 2.5rem;
-            font-weight: 900;
-        }
-        .ext-games-banner .play-icon {
-            background: var(--neon-blue);
-            color: #000;
-            padding: 0.8rem 3rem;
-            border-radius: 50px;
-            font-size: 1.2rem;
-            font-weight: 700;
-            letter-spacing: 1px;
-        }
+        footer { text-align: center; color: var(--muted); font-size: .85rem; padding: 40px 0 calc(30px + env(safe-area-inset-bottom)); }
+        footer a { color: #fff; text-decoration: underline; text-underline-offset: 3px; }
 
-        /* --- bottom spacing helper --- */
-        .bottom-spacer {
-            height: 1rem;
+        /* ---------- modal (surprise spinner) ---------- */
+        .modal { position: fixed; inset: 0; z-index: 100; display: none; place-items: center; padding: 20px; background: rgba(0,0,0,.45); backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px); }
+        .modal.open { display: grid; animation: fade .25s ease; }
+        @keyframes fade { from { opacity: 0; } }
+        .modal-card { width: min(420px, 100%); border-radius: 28px; padding: 26px; text-align: center; animation: rise .35s var(--ease); background: rgba(30, 24, 60, .55); }
+        @keyframes rise { from { transform: translateY(30px) scale(.95); opacity: 0; } }
+        .slot { width: 150px; height: 150px; margin: 6px auto 16px; border-radius: 34px; display: grid; place-items: center; font-size: 5rem; background: linear-gradient(135deg, var(--a1), var(--a2)); box-shadow: 0 0 0 6px rgba(255,255,255,.08), 0 20px 50px rgba(0,0,0,.4); overflow: hidden; }
+        .slot.spinning span { animation: blur-spin .09s linear infinite; }
+        @keyframes blur-spin { 0% { transform: translateY(-30%); filter: blur(2px); } 100% { transform: translateY(30%); filter: blur(2px); } }
+        .slot img { width: 100%; height: 100%; object-fit: cover; }
+        .modal-card h3 { font-size: 1.5rem; min-height: 1.9rem; }
+        .modal-card p { color: var(--muted); min-height: 1.3rem; margin: 4px 0 18px; font-size: .92rem; }
+        .modal-actions { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; }
+
+        /* theme picker */
+        .themes { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; margin: 10px 0 18px; }
+        .theme-opt { padding: 14px; border-radius: 18px; border: 2px solid transparent; text-align: left; background: rgba(255,255,255,.06); font-weight: 600; }
+        .theme-opt.active { border-color: #fff; }
+        .theme-opt .sw { display: flex; gap: 4px; margin-top: 8px; }
+        .theme-opt .sw i { width: 18px; height: 18px; border-radius: 50%; display: block; }
+
+        /* toast */
+        .toasts { position: fixed; left: 50%; bottom: calc(18px + env(safe-area-inset-bottom)); transform: translateX(-50%); z-index: 120; display: grid; gap: 8px; width: min(380px, calc(100% - 24px)); pointer-events: none; }
+        .toast { padding: 12px 16px; border-radius: 18px; display: flex; gap: 12px; align-items: center; animation: toastIn .45s var(--ease); background: rgba(30, 24, 60, .7); }
+        .toast.out { animation: toastOut .35s ease forwards; }
+        .toast .ti { font-size: 1.6rem; }
+        .toast b { display: block; font-size: .95rem; }
+        .toast small { color: var(--muted); font-size: .8rem; }
+        @keyframes toastIn { from { transform: translateY(30px) scale(.9); opacity: 0; } }
+        @keyframes toastOut { to { transform: translateY(20px); opacity: 0; } }
+        #confetti { position: fixed; inset: 0; pointer-events: none; z-index: 110; }
+
+        /* ---------- responsive ---------- */
+        @media (max-width: 860px) {
+            .duo, .zones3 { grid-template-columns: 1fr; }
+            .controls { top: 64px; }
         }
-
-        /* ===== MOBILE TWEAKS ===== */
-        @media (max-width: 768px) {
-            /* Header: two lines with smaller font */
-            .header {
-                padding: 3rem 1rem 2.5rem;
-            }
-            .header h1 {
-                font-size: clamp(1.6rem, 7vw, 2.4rem);
-                line-height: 1.2;
-            }
-            .header p {
-                font-size: 0.7rem;
-                letter-spacing: 1px;
-                margin-top: 0.3rem;
-            }
-
-            .game-grid {
-                grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
-                gap: 1rem;
-            }
-            .game-card .img-wrap {
-                height: 130px;
-            }
-            .game-card .info {
-                padding: 0.8rem 1rem 1rem;
-            }
-            .game-card h3 {
-                font-size: 0.9rem;
-            }
-            .game-card .play-icon {
-                font-size: 0.6rem;
-                padding: 0.3rem 1rem;
-            }
-            .category-btn {
-                padding: 0.4rem 1rem;
-                font-size: 0.7rem;
-            }
-            .zone-banner {
-                padding: 2rem 1rem;
-                margin: 1.5rem auto;
-            }
-            .ext-games-banner {
-                padding: 2rem 1rem;
-                margin-bottom: 3rem;
-            }
-            .zone-cinema {
-                margin-top: 2rem;
-            }
+        @media (max-width: 640px) {
+            .logo .txt { display: none; }
+            .player-meta small { display: none; }
+            .topbar .inner { padding-left: 10px; }
+            .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+            .info { padding: 10px 12px 12px; }
+            .info h3 { font-size: .92rem; }
+            .info .desc { display: none; }
+            .play { padding: 5px 10px; font-size: .72rem; }
+            .cat { display: none; }
+            .phone-badge { font-size: .6rem; padding: 3px 7px; bottom: 6px; right: 6px; }
+            .badge { top: 6px; left: 6px; font-size: .6rem; padding: 3px 8px; }
+            .badge.daily-b { display: none; }
+            .fav { width: 32px; height: 32px; top: 5px; right: 5px; font-size: .9rem; }
+            .row.opts { overflow-x: auto; scrollbar-width: none; }
+            .row.opts::-webkit-scrollbar { display: none; }
+            .search kbd { display: none; }
+            .controls { position: static; }
+            .daily { padding: 16px; gap: 14px; }
+            .daily .art { width: 72px; height: 72px; font-size: 2.3rem; border-radius: 18px; }
+            .daily h3 { font-size: 1.15rem; }
+            .stat { min-width: 0; flex: 1 1 28%; padding: 10px 8px; }
+            /* cheaper rendering on phones: no per-card blur */
+            .card { backdrop-filter: none; -webkit-backdrop-filter: none; background: rgba(255,255,255,.09); }
+            .ach-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
         }
-
-        .img-placeholder {
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            flex-direction: column;
-            color: rgba(255, 255, 255, 0.2);
-            font-size: 4rem;
-            width: 100%;
-            height: 100%;
-            background: linear-gradient(135deg, #16162a, #222244);
+        @media (hover: none) { .card:hover { --ty: 0; } }
+        @media (prefers-reduced-motion: reduce) {
+            *, *::before, *::after { animation-duration: .001ms !important; animation-iteration-count: 1 !important; transition-duration: .001ms !important; scroll-behavior: auto !important; }
+        }
+        @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+            .glass, .card { background: rgba(30, 24, 60, .85); }
         }
     </style>
 </head>
 <body>
+    <div class="bg" aria-hidden="true"><div class="blob b1"></div><div class="blob b2"></div><div class="blob b3"></div></div>
+    <canvas id="confetti" aria-hidden="true"></canvas>
 
-    <div class="loader" id="loader"><div class="loader-spinner"></div></div>
-
-    <!-- SECTION 1: ENTERTAINMENT HERO -->
-    <header class="header">
-        <h1>🎬 DJ FAHAD ZONE</h1>
-        <p>GAMES · CINEMA · JOKES · PARTY</p>
-    </header>
-
-    <!-- SECTION 2: JOKES ZONE (stays at top) -->
-    <a href="https://jokes.abdullahbinfahad.info" class="zone-banner zone-jokes" target="_blank">
-        <h2>😂 JOKES ROOM</h2>
-        <p>Read Thousands of hilarious jokes & puns!</p>
-        <div class="zone-btn"><i class="fas fa-laugh-beam"></i> Laugh Out Loud</div>
-    </a>
-
-    <!-- SECTION 3: GAME ARCADE -->
-    <div class="controls">
-        <div class="search-wrap">
-            <i class="fas fa-search"></i>
-            <input type="text" id="searchInput" placeholder="Search for games in this Legend's website..." />
+    <!-- TOP BAR -->
+    <div class="topbar">
+        <div class="wrap">
+            <div class="inner glass">
+                <a href="#top" class="logo" aria-label="DJ Fahad Zone home"><span class="dot">🎮</span><span class="txt">DJ FAHAD ZONE</span></a>
+                <div class="spacer"></div>
+                <button class="player" id="playerBtn" title="Your level and badges" aria-label="Open your badges">
+                    <span class="lvl-badge" id="lvlRing"><span id="lvlNum">1</span></span>
+                    <span class="player-meta"><b id="lvlTitle">Rookie</b><small id="lvlXp">0 / 100 XP</small></span>
+                </button>
+                <button class="icon-btn" id="soundBtn" title="Sound on/off" aria-label="Toggle sound">🔊</button>
+                <button class="icon-btn" id="themeBtn" title="Change theme" aria-label="Change theme">🎨</button>
+            </div>
         </div>
     </div>
 
-    <div class="category-nav" id="categoryNav">
-        <button class="category-btn active" data-cat="all">All Games</button>
-        <button class="category-btn" data-cat="Action">Action</button>
-        <button class="category-btn" data-cat="Puzzle">Puzzle</button>
-        <button class="category-btn" data-cat="Arcade">Arcade</button>
-        <button class="category-btn" data-cat="Mind">Mind</button>
-        <button class="category-btn" data-cat="Skill">Skill</button>
-        <button class="category-btn" data-cat="Word">Word</button>
-        <button class="category-btn" data-cat="Casual">Casual</button>
+    <main class="wrap" id="top">
+        <!-- HERO -->
+        <section class="hero">
+            <span class="kicker glass">✨ GAMES · CINEMA · JOKES · PARTY</span>
+            <h1><span class="wave">🎬</span> <span class="grad">DJ FAHAD ZONE</span></h1>
+            <p class="sub">PLAY · LEVEL UP · COLLECT BADGES</p>
+            <div class="hero-actions">
+                <button class="btn btn-primary" id="surpriseBtn">🎲 Surprise Me</button>
+                <a class="btn btn-ghost" href="#games">🕹️ Browse Games</a>
+            </div>
+            <div class="stats">
+                <div class="stat glass"><b id="statGames">30</b><small>GAMES</small></div>
+                <div class="stat glass"><b id="statPlayed">0</b><small>TRIED</small></div>
+                <div class="stat glass"><b id="statStreak">1🔥</b><small>DAY STREAK</small></div>
+            </div>
+        </section>
+
+        <!-- DAILY + JOKES -->
+        <section class="duo">
+            <div class="daily glass" id="daily"></div>
+            <a href="https://jokes.abdullahbinfahad.info" class="zone zone-jokes glass" target="_blank" rel="noopener">
+                <h3>😂 JOKES ROOM</h3>
+                <p>Read Thousands of hilarious jokes &amp; puns!</p>
+                <span class="go">Laugh Out Loud →</span>
+                <span class="big" aria-hidden="true">😂</span>
+            </a>
+        </section>
+
+        <!-- CONTINUE -->
+        <section id="recentSec" hidden>
+            <div class="sec-head"><h2>⏯️ Jump back in</h2></div>
+            <div class="rail" id="recentRail"></div>
+        </section>
+
+        <!-- GAMES -->
+        <section id="games">
+            <div class="sec-head">
+                <h2>🕹️ Game Arcade</h2>
+                <p id="resultCount"></p>
+            </div>
+            <div class="controls glass">
+                <div class="row">
+                    <label class="search">
+                        <span aria-hidden="true">🔍</span>
+                        <input type="search" id="searchInput" placeholder="Search for games in this Legend's website..." autocomplete="off" aria-label="Search games" />
+                        <kbd>/</kbd>
+                    </label>
+                </div>
+                <div class="row opts">
+                    <button class="toggle" id="phoneToggle" aria-pressed="false">📱 Phone only</button>
+                    <select class="select" id="sortSel" aria-label="Sort games">
+                        <option value="featured">⭐ Featured</option>
+                        <option value="az">🔤 A → Z</option>
+                        <option value="most">🔥 Most played</option>
+                        <option value="new">🆕 Not tried yet</option>
+                    </select>
+                </div>
+                <div class="chips" id="chips" role="tablist" aria-label="Categories"></div>
+            </div>
+            <div class="grid" id="gameGrid"></div>
+        </section>
+
+        <!-- ACHIEVEMENTS -->
+        <section id="badges">
+            <div class="sec-head"><h2>🏆 Badges</h2><p id="achCount"></p></div>
+            <div class="ach-grid" id="achGrid"></div>
+        </section>
+
+        <!-- MORE + CINEMA -->
+        <section class="zones3" style="margin-top:34px">
+            <a href="https://1000games.io/" class="zone zone-more glass" target="_blank" rel="noopener">
+                <h3>🎲 1000+ MORE GAMES</h3>
+                <p>Enjoy thousands of additional online games across all genres!</p>
+                <span class="go">PLAY NOW →</span>
+                <span class="big" aria-hidden="true">🕹️</span>
+            </a>
+            <a href="https://moviebox.ph/" class="zone zone-cinema glass" target="_blank" rel="noopener">
+                <h3>🎥 IMAX CINEMA 🤣</h3>
+                <p>Hollywood vibe complete free with premium visual quality.</p>
+                <span class="go">Watch Now →</span>
+                <span class="big" aria-hidden="true">🎬</span>
+            </a>
+        </section>
+
+        <footer>
+            Made with 💜 by <a href="https://github.com/abdullahbinfahad/Online-Fun-Games" target="_blank" rel="noopener">Abdullah Bin Fahad</a> · Tip: press <b>/</b> to search, <b>R</b> for a random game
+        </footer>
+    </main>
+
+    <!-- SURPRISE MODAL -->
+    <div class="modal" id="spinModal" role="dialog" aria-modal="true" aria-labelledby="spinName">
+        <div class="modal-card glass">
+            <div class="slot" id="slot"><span>🎲</span></div>
+            <h3 id="spinName">Spinning…</h3>
+            <p id="spinDesc"></p>
+            <div class="modal-actions">
+                <a class="btn btn-primary" id="spinPlay" href="#">▶ Play</a>
+                <button class="btn btn-ghost" id="spinAgain">🔁 Spin again</button>
+                <button class="btn btn-ghost" data-close>✕</button>
+            </div>
+        </div>
     </div>
 
-    <div class="game-grid" id="gameGrid"></div>
+    <!-- THEME MODAL -->
+    <div class="modal" id="themeModal" role="dialog" aria-modal="true" aria-label="Choose a theme">
+        <div class="modal-card glass">
+            <h3>🎨 Pick your vibe</h3>
+            <div class="themes" id="themeList"></div>
+            <button class="btn btn-ghost" data-close>Done</button>
+        </div>
+    </div>
 
-    <!-- SECTION 4: 1000+ MORE GAMES BANNER -->
-    <a href="https://1000games.io/" class="ext-games-banner" target="_blank">
-        <h2>🎲 1000+ MORE GAMES</h2>
-        <p>Enjoy thousands of additional online games across all genres!</p>
-        <div class="play-icon">PLAY NOW <i class="fas fa-arrow-right"></i></div>
-    </a>
-
-    <!-- SECTION 5: IMAX CINEMA ZONE — NOW AT THE BOTTOM -->
-    <a href="https://moviebox.ph/" class="zone-banner zone-cinema" target="_blank">
-        <h2>🎥 IMAX CINEMA 🤣</h2>
-        <p>Hollywood vibe complete free with premium visual quality.</p>
-        <div class="zone-btn"><i class="fas fa-film"></i> Watch Now</div>
-    </a>
-
-    <div class="bottom-spacer"></div>
+    <div class="toasts" id="toasts" aria-live="polite"></div>
 
     <script>
-        window.addEventListener('load', () => {
-            setTimeout(() => document.getElementById('loader').classList.add('hidden'), 300);
+    (() => {
+        'use strict';
+
+        // ---------------- GAME DATA ----------------
+        // Tetris Quantum, Fluffy Bird and Cyber Road Crossing keep their original
+        // name, folder, category, image and 📱 Phone Playable flag exactly as before.
+        const games = [
+            { name: "Tetris Quantum", folder: "Tetris-Game", cat: "Puzzle", img: "https://img.freepik.com/premium-vector/brick-retro-tetris-game_79145-60.jpg?semt=ais_items_boosted&w=740", phone: true, emoji: "🧱", c: ["#7c3aed", "#22d3ee"], desc: "Stack, spin and clear lines." },
+            { name: "Fluffy Bird", folder: "Flappy-Bird-Game", cat: "Arcade", img: "https://media2.giphy.com/media/v1.Y2lkPTc5MGI3NjExdjlnaWxxM3V5bnl6NmRibHl0b2RiYzltN2R5NzlvbnE4M29vd2xjZSZlcD12MV9naWZzX3NlYXJjaCZjdD1n/euuaA2cwLEUuI/200.gif", phone: true, emoji: "🐤", c: ["#38bdf8", "#facc15"], desc: "Tap to flap through the pipes." },
+            { name: "Laser Archery Challenge", folder: "Archery-Game", cat: "Action", emoji: "🏹", c: ["#f97316", "#ef4444"], desc: "Aim, draw and hit the bullseye." },
+            { name: "Neon Pong Master", folder: "Ping-Pong-Game", cat: "Action", emoji: "🏓", c: ["#06b6d4", "#3b82f6"], desc: "Classic paddle battle." },
+            { name: "Fruit Ninja Blitz", folder: "Fruit-Slicer-Game", cat: "Action", emoji: "🍉", c: ["#22c55e", "#ef4444"], desc: "Slice fruit, dodge bombs." },
+            { name: "Mole Whackdown Extreme", folder: "Whack-A-Mole-Game", cat: "Action", phone: true, badge: "LEVELS", emoji: "🔨", c: ["#a16207", "#84cc16"], desc: "10 levels, golden moles & bombs!" },
+            { name: "Candy Crush Saga X", folder: "Candy-Crush-Game", cat: "Puzzle", emoji: "🍬", c: ["#ec4899", "#f59e0b"], desc: "Match sweets in a row." },
+            { name: "Minefield Survival Pro", folder: "Minesweeper-Game", cat: "Puzzle", phone: true, emoji: "💣", c: ["#475569", "#ef4444"], desc: "Clear the field, avoid mines." },
+            { name: "2048 Infinity", folder: "2048-Game", cat: "Puzzle", phone: true, emoji: "🔢", c: ["#f59e0b", "#f97316"], desc: "Merge tiles to reach 2048." },
+            { name: "Neon Snake Xtreme", folder: "Snake-Game", cat: "Arcade", phone: true, badge: "LEVELS", emoji: "🐍", c: ["#16a34a", "#0ea5e9"], desc: "Level up, swipe controls, walls!" },
+            { name: "Laser Breakout", folder: "Breakout-Game", cat: "Arcade", badge: "HOT", emoji: "🏏", c: ["#8b5cf6", "#ec4899"], desc: "Smash every brick." },
+            { name: "Cyber Road Crossing", folder: "Crossy-Road-Game", cat: "Arcade", badge: "HOT", img: "https://media.tenor.com/RCVH4SPD2WoAAAAM/crossing-road-jumping-chicken.gif", phone: true, emoji: "🐔", c: ["#22c55e", "#64748b"], desc: "Hop across busy roads." },
+            { name: "Memory Matrix Pro", folder: "Memory-Card-Game", cat: "Mind", phone: true, emoji: "🃏", c: ["#6366f1", "#a855f7"], desc: "Flip and match the pairs." },
+            { name: "Quantum Tic-Tac-Toe", folder: "Tic-Tac-Toe", cat: "Mind", phone: true, emoji: "❌", c: ["#0ea5e9", "#f43f5e"], desc: "Three in a row wins." },
+            { name: "Connect 4 Championship", folder: "Connect-Four-Game", cat: "Mind", phone: true, emoji: "🔴", c: ["#dc2626", "#eab308"], desc: "Drop discs, connect four." },
+            { name: "Simon's Neon Challenge", folder: "Simon-Says-Game", cat: "Mind", badge: "NEW", emoji: "🚦", c: ["#22c55e", "#3b82f6"], desc: "Repeat the light pattern." },
+            { name: "Cyber Chess Masters", folder: "Chess", cat: "Mind", emoji: "♟️", c: ["#334155", "#a78bfa"], desc: "The king of strategy games." },
+            { name: "Sky Tower Builder", folder: "Tower-Blocks", cat: "Skill", badge: "HOT", phone: true, emoji: "🏗️", c: ["#0ea5e9", "#f472b6"], desc: "Stack blocks sky high." },
+            { name: "Neon Labyrinth", folder: "Tilting-Maze-Game", cat: "Skill", emoji: "🌀", c: ["#7c3aed", "#14b8a6"], desc: "Tilt the maze, guide the ball." },
+            { name: "Bug Zapper Pro", folder: "Insect-Catch-Game", cat: "Skill", phone: true, emoji: "🐞", c: ["#65a30d", "#dc2626"], desc: "Catch the bugs as they multiply." },
+            { name: "Shape Shifter Challenge", folder: "Shape-Clicker-Game", cat: "Skill", phone: true, emoji: "🔷", c: ["#2563eb", "#f59e0b"], desc: "Click shapes as fast as you can." },
+            { name: "Hangman Ultimate", folder: "Hangman-Game", cat: "Word", emoji: "🪢", c: ["#78716c", "#f59e0b"], desc: "Guess the word letter by letter." },
+            { name: "Typing Dojo Master", folder: "Typing-Game", cat: "Word", emoji: "⌨️", c: ["#0f766e", "#6366f1"], desc: "Train your typing skills." },
+            { name: "Speed Typing Showdown", folder: "Speed-Typing-Game", cat: "Word", emoji: "⚡", c: ["#eab308", "#7c3aed"], desc: "Beat the clock with fast fingers." },
+            { name: "Guess Number Ninja", folder: "Type-Number-Guessing-Game", cat: "Word", badge: "BEST", phone: true, emoji: "🔮", c: ["#9333ea", "#06b6d4"], desc: "Find the secret number." },
+            { name: "Rock Paper Scissors Royale", folder: "Rock-Paper-Scissors", cat: "Casual", emoji: "✊", c: ["#f43f5e", "#8b5cf6"], desc: "Beat the computer." },
+            { name: "Dice King Challenge", folder: "Dice-Roll-Simulator", cat: "Casual", phone: true, emoji: "🎲", c: ["#e11d48", "#fb923c"], desc: "Roll the dice and test your luck." },
+            { name: "Emoji Blitz Catcher", folder: "Emoji-Catcher-Game", cat: "Casual", badge: "NEW", emoji: "😎", c: ["#facc15", "#f97316"], desc: "Catch the emoji before it moves." },
+            { name: "Trivia Mastermind", folder: "Quiz-Game", cat: "Casual", phone: true, emoji: "🧠", c: ["#ec4899", "#6366f1"], desc: "Test your general knowledge." },
+            { name: "Speak Number Guess", folder: "Speak-Number-Guessing-Game", cat: "Casual", phone: true, emoji: "🎤", c: ["#0891b2", "#a855f7"], desc: "Say your guess out loud." }
+        ];
+        games.forEach((g, i) => { g.order = i; });
+        const byFolder = Object.fromEntries(games.map(g => [g.folder, g]));
+        const CATS = [
+            ["all", "🌈 All"], ["fav", "❤️ Favorites"], ["Action", "💥 Action"], ["Puzzle", "🧩 Puzzle"], ["Arcade", "👾 Arcade"],
+            ["Mind", "🧠 Mind"], ["Skill", "🎯 Skill"], ["Word", "🔤 Word"], ["Casual", "🍹 Casual"]
+        ];
+        const THEMES = [
+            ["neon", "🌌 Neon Night", ["#8b5cf6", "#22d3ee", "#f472b6"]],
+            ["sunset", "🌅 Sunset Party", ["#fb7185", "#fb923c", "#fde047"]],
+            ["aurora", "🌿 Aurora", ["#34d399", "#22d3ee", "#a3e635"]],
+            ["ocean", "🌊 Deep Ocean", ["#3b82f6", "#06b6d4", "#818cf8"]]
+        ];
+        const TITLES = ["Rookie", "Player", "Gamer", "Pro Gamer", "Champion", "Hero", "Legend", "Mythic", "Galaxy Brain", "DJ Fahad's Equal"];
+
+        // ---------------- STATE (localStorage, safe) ----------------
+        const KEY = "djfz.v1";
+        const defaults = { xp: 0, plays: {}, favs: [], recent: [], ach: [], theme: "neon", sound: true, daily: "", streak: 1, lastVisit: "", spins: 0, pending: null };
+        let S;
+        try { S = Object.assign({}, defaults, JSON.parse(localStorage.getItem(KEY) || "{}")); } catch (e) { S = Object.assign({}, defaults); }
+        const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) { /* storage unavailable */ } };
+
+        const $ = (s) => document.querySelector(s);
+        const todayStr = (d = new Date()) => d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0");
+        const TODAY = todayStr();
+
+        // streak
+        if (S.lastVisit !== TODAY) {
+            const y = new Date(); y.setDate(y.getDate() - 1);
+            S.streak = S.lastVisit === todayStr(y) ? (S.streak || 0) + 1 : 1;
+            S.lastVisit = TODAY;
+            save();
+        }
+
+        // ---------------- LEVELS ----------------
+        function levelInfo(xp) {
+            let lvl = 1, need = 100, rest = xp;
+            while (rest >= need) { rest -= need; lvl++; need = Math.round(need * 1.2 / 10) * 10; }
+            return { lvl, cur: rest, need, title: TITLES[Math.min(lvl - 1, TITLES.length - 1)] };
+        }
+        function renderPlayer() {
+            const L = levelInfo(S.xp);
+            $("#lvlNum").textContent = L.lvl;
+            $("#lvlTitle").textContent = L.title;
+            $("#lvlXp").textContent = `${L.cur} / ${L.need} XP`;
+            $("#lvlRing").style.setProperty("--p", Math.round(L.cur / L.need * 100));
+            $("#statPlayed").textContent = Object.keys(S.plays).filter(f => byFolder[f]).length;
+            $("#statStreak").textContent = S.streak + "🔥";
+            $("#statGames").textContent = games.length;
+        }
+
+        // ---------------- SOUND (tiny WebAudio blips) ----------------
+        let ac;
+        function blip(freq = 660, dur = 0.08, type = "sine", vol = 0.06) {
+            if (!S.sound) return;
+            try {
+                ac = ac || new (window.AudioContext || window.webkitAudioContext)();
+                const o = ac.createOscillator(), g = ac.createGain();
+                o.type = type; o.frequency.value = freq;
+                g.gain.setValueAtTime(vol, ac.currentTime);
+                g.gain.exponentialRampToValueAtTime(0.0001, ac.currentTime + dur);
+                o.connect(g).connect(ac.destination); o.start(); o.stop(ac.currentTime + dur);
+            } catch (e) { }
+        }
+        const chord = () => [523, 659, 784, 1046].forEach((f, i) => setTimeout(() => blip(f, .14, "triangle", .05), i * 80));
+        function renderSound() { $("#soundBtn").textContent = S.sound ? "🔊" : "🔇"; }
+        $("#soundBtn").addEventListener("click", () => { S.sound = !S.sound; save(); renderSound(); blip(880); });
+
+        // ---------------- TOAST + CONFETTI ----------------
+        function toast(icon, title, sub) {
+            const t = document.createElement("div");
+            t.className = "toast glass";
+            t.innerHTML = `<span class="ti">${icon}</span><div><b></b><small></small></div>`;
+            t.querySelector("b").textContent = title; t.querySelector("small").textContent = sub || "";
+            $("#toasts").appendChild(t);
+            setTimeout(() => { t.classList.add("out"); setTimeout(() => t.remove(), 400); }, 3200);
+        }
+        const cv = $("#confetti"), cx = cv.getContext("2d");
+        let parts = [], raf = 0;
+        function confetti(n = 140) {
+            if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+            cv.width = innerWidth; cv.height = innerHeight;
+            const cols = ["#facc15", "#f472b6", "#22d3ee", "#a78bfa", "#4ade80", "#fb923c"];
+            for (let i = 0; i < n; i++) parts.push({ x: innerWidth / 2, y: innerHeight * 0.35, vx: (Math.random() - .5) * 16, vy: Math.random() * -14 - 4, s: Math.random() * 7 + 4, r: Math.random() * 6, vr: (Math.random() - .5) * .3, c: cols[i % cols.length], life: 120 + Math.random() * 60 });
+            if (!raf) tick();
+        }
+        function tick() {
+            cx.clearRect(0, 0, cv.width, cv.height);
+            parts = parts.filter(p => p.life-- > 0 && p.y < cv.height + 20);
+            for (const p of parts) {
+                p.vy += .35; p.vx *= .99; p.x += p.vx; p.y += p.vy; p.r += p.vr;
+                cx.save(); cx.translate(p.x, p.y); cx.rotate(p.r); cx.fillStyle = p.c; cx.fillRect(-p.s / 2, -p.s / 4, p.s, p.s / 2); cx.restore();
+            }
+            raf = parts.length ? requestAnimationFrame(tick) : (cx.clearRect(0, 0, cv.width, cv.height), 0);
+        }
+
+        // ---------------- ACHIEVEMENTS ----------------
+        const ACH = [
+            ["first", "🎮", "First Quest", "Play your first game", () => totalPlays() >= 1],
+            ["five", "🧭", "Explorer", "Try 5 different games", () => tried() >= 5],
+            ["fifteen", "🌍", "Globetrotter", "Try 15 different games", () => tried() >= 15],
+            ["all", "👑", "Completionist", "Try every game", () => tried() >= games.length],
+            ["genres", "🎭", "Genre Master", "Play every category", () => new Set(Object.keys(S.plays).filter(f => byFolder[f]).map(f => byFolder[f].cat)).size >= 7],
+            ["daily", "📅", "Daily Hero", "Finish a daily challenge", () => S.daily !== ""],
+            ["spin", "🎰", "Lucky Spin", "Use Surprise Me", () => S.spins >= 1],
+            ["favs", "💖", "Collector", "Favorite 3 games", () => S.favs.length >= 3],
+            ["marathon", "🏃", "Marathon", "25 game launches", () => totalPlays() >= 25],
+            ["lvl5", "⭐", "Rising Star", "Reach level 5", () => levelInfo(S.xp).lvl >= 5],
+            ["streak", "🔥", "On Fire", "3-day visit streak", () => S.streak >= 3],
+            ["style", "🎨", "Stylist", "Change the theme", () => S.theme !== "neon"]
+        ];
+        const totalPlays = () => Object.values(S.plays).reduce((a, b) => a + b, 0);
+        const tried = () => Object.keys(S.plays).filter(f => byFolder[f]).length;
+        function checkAch(silent) {
+            const fresh = [];
+            for (const [id, icon, name, desc, test] of ACH) {
+                if (!S.ach.includes(id) && test()) { S.ach.push(id); S.xp += 30; fresh.push([icon, name]); }
+            }
+            if (fresh.length) { save(); if (!silent) { fresh.forEach(([i, n]) => toast(i, "Badge unlocked: " + n, "+30 XP")); chord(); } }
+            return fresh;
+        }
+        function renderAch() {
+            $("#achGrid").innerHTML = ACH.map(([id, icon, name, desc]) => {
+                const on = S.ach.includes(id);
+                return `<div class="ach glass ${on ? "unlocked" : "locked"}"><span class="ic">${on ? icon : "🔒"}</span><div><b>${name}</b><small>${desc}</small></div></div>`;
+            }).join("");
+            $("#achCount").textContent = `${S.ach.length} / ${ACH.length} unlocked`;
+        }
+
+        // ---------------- DAILY CHALLENGE ----------------
+        function hash(s) { let h = 2166136261; for (const ch of s) { h ^= ch.charCodeAt(0); h = Math.imul(h, 16777619); } return Math.abs(h); }
+        const dailyGame = games[hash(TODAY) % games.length];
+        function renderDaily() {
+            const g = dailyGame, done = S.daily === TODAY;
+            $("#daily").innerHTML = `
+                <div class="art" style="background:linear-gradient(135deg,${g.c[0]},${g.c[1]})">${g.emoji}</div>
+                <div>
+                    <div class="tag">⚡ DAILY CHALLENGE</div>
+                    <h3>${g.name}</h3>
+                    <p>${g.desc} Play today for <b>+50 bonus XP</b>.</p>
+                    ${done ? `<span class="done">✅ Completed today — come back tomorrow!</span>` : `<a class="btn btn-primary" href="${g.folder}/" data-play="${g.folder}">▶ Play challenge</a>`}
+                </div>`;
+        }
+
+        // ---------------- PLAY TRACKING ----------------
+        function recordPlay(folder) {
+            const g = byFolder[folder]; if (!g) return;
+            const before = levelInfo(S.xp).lvl;
+            const first = !S.plays[folder];
+            S.plays[folder] = (S.plays[folder] || 0) + 1;
+            let gain = 10 + (first ? 25 : 0);
+            if (folder === dailyGame.folder && S.daily !== TODAY) { S.daily = TODAY; gain += 50; }
+            if (new Date().getHours() < 5) gain += 5;
+            S.xp += gain;
+            S.recent = [folder, ...S.recent.filter(f => f !== folder)].slice(0, 8);
+            checkAch(true);
+            const after = levelInfo(S.xp).lvl;
+            S.pending = { gain, lvl: after > before ? after : 0, name: g.name };
+            save();
+        }
+        // Shows rewards when the player comes back (also from the back/forward cache)
+        function showPending() {
+            if (!S.pending) return;
+            const p = S.pending; S.pending = null; save();
+            renderAll();
+            toast("✨", `+${p.gain} XP`, `for playing ${p.name}`);
+            if (p.lvl) { setTimeout(() => { toast("🆙", `LEVEL ${p.lvl}!`, "You are now a " + levelInfo(S.xp).title); confetti(); chord(); }, 500); }
+        }
+        document.addEventListener("click", (e) => {
+            const a = e.target.closest("[data-play]");
+            if (a) { recordPlay(a.dataset.play); blip(880, .06); }
+        });
+        document.addEventListener("auxclick", (e) => {
+            const a = e.target.closest("[data-play]");
+            if (a && e.button === 1) recordPlay(a.dataset.play);
+        });
+        window.addEventListener("pageshow", () => {
+            try { S = Object.assign({}, defaults, JSON.parse(localStorage.getItem(KEY) || "{}")); } catch (e) { }
+            showPending();
         });
 
-        // --- GAME DATA — Tetris Quantum & Fluffy Bird are now FIRST ---
-        const gamesData = [{
-            name: "Tetris Quantum",
-            folder: "Tetris-Game",
-            cat: "Puzzle",
-            img: "https://img.freepik.com/premium-vector/brick-retro-tetris-game_79145-60.jpg?semt=ais_items_boosted&w=740",
-            phone: true
-        }, {
-            name: "Fluffy Bird",
-            folder: "Flappy-Bird-Game",
-            cat: "Arcade",
-            img: "https://media2.giphy.com/media/v1.Y2lkPTc5MGI3NjExdjlnaWxxM3V5bnl6NmRibHl0b2RiYzltN2R5NzlvbnE4M29vd2xjZSZlcD12MV9naWZzX3NlYXJjaCZjdD1n/euuaA2cwLEUuI/200.gif",
-            phone: true
-        }, {
-            name: "Laser Archery Challenge",
-            folder: "Archery-Game",
-            cat: "Action",
-            img: "https://static.vecteezy.com/system/resources/thumbnails/002/538/807/small/happy-character-playing-archery-game-vector.jpg"
-        }, {
-            name: "Neon Pong Master",
-            folder: "Ping-Pong-Game",
-            cat: "Action",
-            img: "https://t3.ftcdn.net/jpg/13/80/99/62/360_F_1380996291_jEE9ieZHHm8DPjvVjDgV5Alvg5WWmkY5.jpg"
-        }, {
-            name: "Fruit Ninja Blitz",
-            folder: "Fruit-Slicer-Game",
-            cat: "Action",
-            img: "https://www.coolmathgames.com/sites/default/files/styles/mobile_game_image/public/FruitNinja_OG-Logo.jpg.webp?itok=p9HjDBpn"
-        }, {
-            name: "Mole Whackdown Extreme",
-            folder: "Whack-A-Mole-Game",
-            cat: "Action",
-            img: "https://m.media-amazon.com/images/I/81kK1bQU9TL.jpg",
-            phone: true
-        }, {
-            name: "Candy Crush Saga X",
-            folder: "Candy-Crush-Game",
-            cat: "Puzzle",
-            img: "https://i.pinimg.com/originals/71/d6/45/71d645fd24bcd94c5cd09a77a24bdfd5.jpg"
-        }, {
-            name: "Minefield Survival Pro",
-            folder: "Minesweeper-Game",
-            cat: "Puzzle",
-            img: "https://thumbs.dreamstime.com/b/mine-146336339.jpg",
-            phone: true
-        }, {
-            name: "2048 Infinity",
-            folder: "2048-Game",
-            cat: "Puzzle",
-            img: "https://www.bestgames.com/cdn-cgi/image/quality=78,format=auto/thumb/Chain-Disk-2048.jpg",
-            phone: true
-        }, {
-            name: "Neon Snake Xtreme",
-            folder: "Snake-Game",
-            cat: "Arcade",
-            img: "https://www.shutterstock.com/image-vector/nokias-classic-snake-mobile-game-260nw-2391933343.jpg",
-            phone: true
-        }, {
-            name: "Laser Breakout",
-            folder: "Breakout-Game",
-            cat: "Arcade",
-            badge: "HOT",
-            img: "https://www.coolmathgames.com/sites/default/files/2022-11/Arcade%20Games%20Atari%20Breakout%20Gameplay.gif"
-        }, {
-            name: "Cyber Road Crossing",
-            folder: "Crossy-Road-Game",
-            cat: "Arcade",
-            badge: "HOT",
-            img: "https://media.tenor.com/RCVH4SPD2WoAAAAM/crossing-road-jumping-chicken.gif",
-            phone: true
-        }, {
-            name: "Memory Matrix Pro",
-            folder: "Memory-Card-Game",
-            cat: "Mind",
-            img: "https://i.pinimg.com/originals/00/78/ef/0078ef0c33bc4604b153707df2bcd8ac.jpg",
-            phone: true
-        }, {
-            name: "Quantum Tic-Tac-Toe",
-            folder: "Tic-Tac-Toe",
-            cat: "Mind",
-            img: "https://media.istockphoto.com/id/670031790/vector/tic-tac-toe-painted-grunge-ink-blots-brush-texture-isolated-background-handmade-design.jpg?s=612x612&w=0&k=20&c=FsVCofCXIPx1erU36PZA7TzDyiwszUvvsA0hhlESuns=",
-            phone: true
-        }, {
-            name: "Connect 4 Championship",
-            folder: "Connect-Four-Game",
-            cat: "Mind",
-            img: "https://github.com/lukeg90/connect-four/raw/master/connect-four.gif",
-            phone: true
-        }, {
-            name: "Simon's Neon Challenge",
-            folder: "Simon-Says-Game",
-            cat: "Mind",
-            badge: "NEW",
-            img: "https://media.tenor.com/KPTI9TNVD-UAAAAM/sml-jeffy.gif"
-        }, {
-            name: "Cyber Chess Masters",
-            folder: "Chess",
-            cat: "Mind",
-            img: "https://media1.giphy.com/media/v1.Y2lkPTc5MGI3NjExOTlxN2d6Nng1bWhtZGlnNDczd3NuZmExZjg3djNkdzRzM2dvdnAxbCZlcD12MV9naWZzX3NlYXJjaCZjdD1n/ePuFaLL6VnQcx1QBSD/giphy.gif"
-        }, {
-            name: "Sky Tower Builder",
-            folder: "Tower-Blocks",
-            cat: "Skill",
-            badge: "HOT",
-            img: "https://media3.giphy.com/media/v1.Y2lkPTc5MGI3NjExNTk4NzFkNGlyY2M4ZGttNzUybDBvejBoNDh3bTBpZ29jbXQxZmZldCZlcD12MV9naWZzX3NlYXJjaCZjdD1n/Cwf290yH98VbpeRqe0/giphy.gif",
-            phone: true
-        }, {
-            name: "Neon Labyrinth",
-            folder: "Tilting-Maze-Game",
-            cat: "Skill",
-            img: "https://codetap.org/storage/projects/tilting-maze-game.png"
-        }, {
-            name: "Bug Zapper Pro",
-            folder: "Insect-Catch-Game",
-            cat: "Skill",
-            img: "https://codetap.org/storage/projects/insect-catch-game.png",
-            phone: true
-        }, {
-            name: "Shape Shifter Challenge",
-            folder: "Shape-Clicker-Game",
-            cat: "Skill",
-            img: "https://img.itch.zone/aW1hZ2UvMzU0MDkxNS8yMTA4NzQ2Ni5wbmc=/347x500/hg6g4D.png",
-            phone: true
-        }, {
-            name: "Hangman Ultimate",
-            folder: "Hangman-Game",
-            cat: "Word",
-            img: "https://www.wordgames.org/wp-content/uploads/2023/06/00db99bb5c4846a4bfc1e3ef103b41be-512x384.jpeg"
-        }, {
-            name: "Typing Dojo Master",
-            folder: "Typing-Game",
-            cat: "Word",
-            img: "https://gifdb.com/images/thumbnail/nerd-ginger-cat-typing-8308pf65yrgevcln.gif"
-        }, {
-            name: "Speed Typing Showdown",
-            folder: "Speed-Typing-Game",
-            cat: "Word",
-            img: "https://media.tenor.com/LfB55ppLnUoAAAAM/typing.gif"
-        }, {
-            name: "Guess Number Ninja",
-            folder: "Type-Number-Guessing-Game",
-            cat: "Word",
-            badge: "BEST",
-            img: "https://media2.giphy.com/media/v1.Y2lkPTc5MGI3NjExcGtvdmhwb2ZnNnJzbnN4MWdlazh0ZTlxd284NXl6dTY2dHE2am56cCZlcD12MV9naWZzX3NlYXJjaCZjdD1n/JdFEeta1hLNnO/giphy.gif",
-            phone: true
-        }, {
-            name: "Rock Paper Scissors Royale",
-            folder: "Rock-Paper-Scissors",
-            cat: "Casual",
-            img: "https://gifdb.com/images/high/animated-guy-playing-rock-paper-scissors-with-big-hand-bafje8p8taqsiavy.gif"
-        }, {
-            name: "Dice King Challenge",
-            folder: "Dice-Roll-Simulator",
-            cat: "Casual",
-            img: "https://media.tenor.com/sUiwSBs8S6QAAAAm/dice-game.webp",
-            phone: true
-        }, {
-            name: "Emoji Blitz Catcher",
-            folder: "Emoji-Catcher-Game",
-            cat: "Casual",
-            badge: "NEW",
-            img: "https://media.tenor.com/1kytRQvIpmcAAAAm/cowboy-cowboy-sad.webp"
-        }, {
-            name: "Trivia Mastermind",
-            folder: "Quiz-Game",
-            cat: "Casual",
-            img: "https://media.gettyimages.com/id/165768645/vector/thinking-doodles.jpg?s=612x612&w=0&k=20&c=vsJMwrZY29JjkEoA4udy5bPg708p45Rcy_rrLHCB_Vw=",
-            phone: true
-        }, {
-            name: "Speak Number Guess",
-            folder: "Speak-Number-Guessing-Game",
-            cat: "Casual",
-            img: "https://i.pinimg.com/originals/99/d9/23/99d9239aafdc5dd180eeae9bc30dcc6a.jpg",
-            phone: true
-        }];
+        // ---------------- RECENT ----------------
+        function thumbMini(g) { return g.img ? `<img src="${g.img}" alt="" loading="lazy">` : g.emoji; }
+        function renderRecent() {
+            const list = S.recent.map(f => byFolder[f]).filter(Boolean);
+            $("#recentSec").hidden = !list.length;
+            $("#recentRail").innerHTML = list.map(g => `
+                <a class="pill glass" href="${g.folder}/" data-play="${g.folder}">
+                    <span class="mini" style="background:linear-gradient(135deg,${g.c[0]},${g.c[1]})">${thumbMini(g)}</span>
+                    <span><b>${g.name}</b><small>Played ${S.plays[g.folder] || 0}×</small></span>
+                </a>`).join("");
+        }
 
-        const grid = document.getElementById('gameGrid');
-        const searchInput = document.getElementById('searchInput');
-        const categoryBtns = document.querySelectorAll('.category-btn');
-        let currentCategory = 'all';
+        // ---------------- GRID ----------------
+        let cat = "all", query = "", phoneOnly = false, sort = "featured";
+        function renderChips() {
+            $("#chips").innerHTML = CATS.map(([id, label]) => {
+                const n = id === "all" ? games.length : id === "fav" ? S.favs.length : games.filter(g => g.cat === id).length;
+                return `<button class="chip ${id === cat ? "active" : ""}" data-cat="${id}" role="tab" aria-selected="${id === cat}">${label}<span class="n">${n}</span></button>`;
+            }).join("");
+        }
+        function cardHTML(g, i) {
+            const fav = S.favs.includes(g.folder), plays = S.plays[g.folder] || 0;
+            const art = g.img
+                ? `<img src="${g.img}" alt="${g.name}" loading="lazy" decoding="async" onerror="this.remove()"><span class="emoji">${g.emoji}</span>`
+                : `<span class="emoji">${g.emoji}</span>`;
+            return `<div class="card" style="--i:${i};--c1:${g.c[0]};--c2:${g.c[1]}">
+                <a class="card-link" href="${g.folder}/" data-play="${g.folder}" aria-label="Play ${g.name}">
+                    <div class="thumb">
+                        ${art}
+                        ${g.badge ? `<span class="badge">${g.badge}</span>` : ""}
+                        ${g === dailyGame ? `<span class="badge daily-b">⚡ DAILY</span>` : ""}
+                        ${g.phone ? `<span class="phone-badge">📱 Phone Playable</span>` : ""}
+                    </div>
+                    <div class="info">
+                        <h3>${g.name}</h3>
+                        <span class="desc">${g.desc}</span>
+                        <div class="meta">
+                            <span class="cat">${g.cat}</span>
+                            ${plays ? `<span class="plays">🔥 ${plays}</span>` : ""}
+                            <span class="play">PLAY ▶</span>
+                        </div>
+                    </div>
+                </a>
+                <button class="fav ${fav ? "on" : ""}" data-fav="${g.folder}" aria-pressed="${fav}" aria-label="${fav ? "Remove from" : "Add to"} favorites">${fav ? "❤️" : "🤍"}</button>
+            </div>`;
+        }
+        function renderGrid() {
+            const q = query.trim().toLowerCase();
+            let list = games.filter(g =>
+                (cat === "all" || (cat === "fav" ? S.favs.includes(g.folder) : g.cat === cat)) &&
+                (!phoneOnly || g.phone) &&
+                (!q || (g.name + " " + g.cat + " " + g.desc).toLowerCase().includes(q))
+            );
+            if (sort === "az") list.sort((a, b) => a.name.localeCompare(b.name));
+            else if (sort === "most") list.sort((a, b) => (S.plays[b.folder] || 0) - (S.plays[a.folder] || 0) || a.order - b.order);
+            else if (sort === "new") list.sort((a, b) => (S.plays[a.folder] ? 1 : 0) - (S.plays[b.folder] ? 1 : 0) || a.order - b.order);
+            $("#resultCount").textContent = `${list.length} game${list.length === 1 ? "" : "s"}`;
+            $("#gameGrid").innerHTML = list.length ? list.map(cardHTML).join("") :
+                `<div class="empty glass"><span class="e">${cat === "fav" ? "💔" : "👻"}</span>${cat === "fav" ? "No favorites yet — tap 🤍 on any game!" : "No games found… try another search."}</div>`;
+        }
+        function renderAll() { renderPlayer(); renderDaily(); renderRecent(); renderChips(); renderGrid(); renderAch(); }
 
-        function renderGames(category = 'all', query = '') {
-            grid.innerHTML = '';
-            const filtered = gamesData.filter(game => {
-                const matchCat = category === 'all' || game.cat === category;
-                const matchSearch = game.name.toLowerCase().includes(query.toLowerCase());
-                return matchCat && matchSearch;
+        $("#chips").addEventListener("click", (e) => {
+            const b = e.target.closest(".chip"); if (!b) return;
+            cat = b.dataset.cat; blip(520 + Math.random() * 200, .05); renderChips(); renderGrid();
+        });
+        let qt; $("#searchInput").addEventListener("input", (e) => { clearTimeout(qt); qt = setTimeout(() => { query = e.target.value; renderGrid(); }, 80); });
+        $("#phoneToggle").addEventListener("click", (e) => { phoneOnly = !phoneOnly; e.currentTarget.setAttribute("aria-pressed", phoneOnly); blip(700, .05); renderGrid(); });
+        $("#sortSel").addEventListener("change", (e) => { sort = e.target.value; renderGrid(); });
+        $("#gameGrid").addEventListener("click", (e) => {
+            const b = e.target.closest("[data-fav]"); if (!b) return;
+            const f = b.dataset.fav, i = S.favs.indexOf(f);
+            if (i >= 0) { S.favs.splice(i, 1); blip(330, .08); } else { S.favs.push(f); blip(990, .08); }
+            save(); checkAch(); renderChips(); renderGrid(); renderAch(); renderPlayer();
+        });
+
+        // 3D tilt on mouse (desktop only)
+        if (matchMedia("(hover: hover) and (pointer: fine)").matches && !matchMedia("(prefers-reduced-motion: reduce)").matches) {
+            $("#gameGrid").addEventListener("pointermove", (e) => {
+                const c = e.target.closest(".card"); if (!c) return;
+                const r = c.getBoundingClientRect();
+                c.style.setProperty("--ry", ((e.clientX - r.left) / r.width - .5) * 10 + "deg");
+                c.style.setProperty("--rx", -((e.clientY - r.top) / r.height - .5) * 10 + "deg");
             });
-
-            if (filtered.length === 0) {
-                grid.innerHTML =
-                    `<div style="grid-column: 1/-1; text-align: center; padding: 4rem; color: var(--text-secondary); font-size: 1.2rem;"><i class="fas fa-ghost" style="font-size: 3rem; display: block; margin-bottom: 1rem;"></i>No games found...</div>`;
-                return;
-            }
-
-            filtered.forEach(game => {
-                const card = document.createElement('a');
-                card.href = `${game.folder}/`;
-                card.className = 'game-card';
-                card.innerHTML = `
-                            <div class="img-wrap">
-                                <img src="${game.img}" alt="${game.name}" loading="lazy" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex'">
-                                <div class="img-placeholder" style="display:none;">🎮</div>
-                                ${game.badge ? `<span class="badge">${game.badge}</span>` : ''}
-                                ${game.phone ? `<span class="phone-badge">📱 Phone Playable</span>` : ''}
-                            </div>
-                            <div class="info">
-                                <h3>${game.name}</h3>
-                                <span class="cat-tag"><i class="fas fa-tag"></i> ${game.cat}</span>
-                                <span class="play-icon">PLAY <i class="fas fa-arrow-right"></i></span>
-                            </div>
-                        `;
-                grid.appendChild(card);
+            $("#gameGrid").addEventListener("pointerout", (e) => {
+                const c = e.target.closest(".card"); if (c && !c.contains(e.relatedTarget)) { c.style.removeProperty("--rx"); c.style.removeProperty("--ry"); }
             });
         }
 
-        categoryBtns.forEach(btn => {
-            btn.addEventListener('click', () => {
-                categoryBtns.forEach(b => b.classList.remove('active'));
-                btn.classList.add('active');
-                currentCategory = btn.dataset.cat;
-                renderGames(currentCategory, searchInput.value);
-            });
+        // ---------------- MODALS ----------------
+        function openModal(m) { m.classList.add("open"); }
+        function closeModal(m) { m.classList.remove("open"); }
+        document.querySelectorAll(".modal").forEach(m => m.addEventListener("click", (e) => { if (e.target === m || e.target.closest("[data-close]")) closeModal(m); }));
+        document.addEventListener("keydown", (e) => {
+            if (e.key === "Escape") document.querySelectorAll(".modal.open").forEach(closeModal);
+            const typing = /INPUT|SELECT|TEXTAREA/.test(document.activeElement.tagName);
+            if (typing) return;
+            if (e.key === "/") { e.preventDefault(); $("#searchInput").focus(); $("#games").scrollIntoView(); }
+            if ((e.key === "r" || e.key === "R") && !e.ctrlKey && !e.metaKey) spin();
         });
 
-        searchInput.addEventListener('input', (e) => {
-            renderGames(currentCategory, e.target.value);
+        // Surprise Me slot machine
+        let spinning = false;
+        function spin() {
+            if (spinning) return;
+            spinning = true; S.spins++; save();
+            const m = $("#spinModal"), slot = $("#slot"), play = $("#spinPlay");
+            openModal(m);
+            $("#spinName").textContent = "Spinning…"; $("#spinDesc").textContent = "";
+            play.style.visibility = "hidden";
+            slot.classList.add("spinning");
+            let pick = games[Math.floor(Math.random() * games.length)], steps = 0;
+            const total = 14 + Math.floor(Math.random() * 6);
+            const step = () => {
+                pick = games[Math.floor(Math.random() * games.length)];
+                slot.innerHTML = `<span>${pick.emoji}</span>`;
+                slot.style.background = `linear-gradient(135deg,${pick.c[0]},${pick.c[1]})`;
+                blip(300 + steps * 25, .03, "square", .03);
+                if (++steps < total) setTimeout(step, 35 + steps * steps * 0.45);
+                else {
+                    slot.classList.remove("spinning");
+                    slot.innerHTML = `<span>${pick.emoji}</span>`;
+                    $("#spinName").textContent = pick.name;
+                    $("#spinDesc").textContent = pick.desc + (pick.phone ? " 📱" : "");
+                    play.href = pick.folder + "/"; play.dataset.play = pick.folder;
+                    play.style.visibility = "visible";
+                    spinning = false; chord(); checkAch(); renderAch(); renderPlayer();
+                }
+            };
+            step();
+        }
+        $("#surpriseBtn").addEventListener("click", spin);
+        $("#spinAgain").addEventListener("click", spin);
+        $("#playerBtn").addEventListener("click", () => $("#badges").scrollIntoView({ behavior: "smooth" }));
+
+        // Theme picker
+        function applyTheme() {
+            document.documentElement.dataset.theme = S.theme;
+            const bg = getComputedStyle(document.documentElement).getPropertyValue("--bg").trim();
+            document.querySelector('meta[name="theme-color"]').setAttribute("content", bg || "#0b0820");
+            $("#themeList").innerHTML = THEMES.map(([id, label, cols]) =>
+                `<button class="theme-opt ${S.theme === id ? "active" : ""}" data-theme-id="${id}">${label}<span class="sw">${cols.map(c => `<i style="background:${c}"></i>`).join("")}</span></button>`).join("");
+        }
+        $("#themeBtn").addEventListener("click", () => openModal($("#themeModal")));
+        $("#themeList").addEventListener("click", (e) => {
+            const b = e.target.closest("[data-theme-id]"); if (!b) return;
+            S.theme = b.dataset.themeId; save(); applyTheme(); blip(760, .08); checkAch(); renderAch(); renderPlayer();
         });
 
-        renderGames();
+        // ---------------- INIT ----------------
+        applyTheme(); renderSound(); checkAch(true); renderAll();
+    })();
     </script>
 </body>
 </html>

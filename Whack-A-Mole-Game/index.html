@@ -2,35 +2,43 @@
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
-    <meta http-equiv="X-UA-Compatible" content="IE=edge" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title> Whack-a-mole Game</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <meta name="theme-color" content="#1a0f05" />
+    <title>Mole Whackdown Extreme</title>
     <link rel="stylesheet" href="style.css" />
-    
   </head>
   <body>
-    <h1>Whack-a-mole!</h1>
-    <h2>Score: <span class="score">0</span></h2>
-    <button id="start" onClick="startGame()">Start</button>
-    <div class="game">
-      <div class="hole hole1">
-        <div class="mole"></div>
+    <div class="app">
+      <header class="top">
+        <a class="round" href="../" aria-label="Back to all games">←</a>
+        <div class="stats">
+          <span class="pill">⭐ Lv <b id="level">1</b></span>
+          <span class="pill">🎯 <b id="score">0</b>/<b id="target">9</b></span>
+          <span class="pill">❤️ <b id="lives">3</b></span>
+        </div>
+        <button class="round" id="pauseBtn" aria-label="Pause">⏸</button>
+      </header>
+
+      <div class="timebar" aria-hidden="true"><i id="timebar"></i></div>
+      <div class="sub">
+        <span>⏱ <b id="time">20</b>s</span>
+        <span id="combo">Combo x1</span>
+        <span>🏆 Best <b id="best">0</b></span>
       </div>
-      <div class="hole hole2">
-        <div class="mole"></div>
+
+      <div class="game" id="game" aria-label="Mole holes"></div>
+
+      <div class="legend">🐹 +1 · 🌟 golden +5 · ⏰ +3s · 💣 avoid!</div>
+
+      <div class="overlay show" id="overlay">
+        <div class="panel">
+          <h1 id="ovTitle">🔨 Whack-a-Mole!</h1>
+          <p id="ovText">Hit the target score before time runs out to clear each level. 10 levels, faster moles, golden moles and bombs. You have 3 hearts — bombs and failed levels cost one.</p>
+          <button class="go" id="startBtn">▶ Start</button>
+          <button class="ghost" id="restartBtn" hidden>↺ Restart from Level 1</button>
+        </div>
       </div>
-      <div class="hole hole3">
-        <div class="mole"></div>
-      </div>
-      <div class="hole hole4">
-        <div class="mole"></div>
-      </div>
-      <div class="hole hole5">
-        <div class="mole"></div>
-      </div>
-      <div class="hole hole6">
-        <div class="mole"></div>
-      </div>
+      <div class="pop" id="pop"></div>
     </div>
     <script src="script.js"></script>
   </body>

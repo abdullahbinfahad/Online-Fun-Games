@@ -2,30 +2,59 @@
 <html lang="en" dir="ltr">
   <head>
     <meta charset="utf-8">
-    <title> Snake Game</title>
-
-
- 
+    <title>Neon Snake Xtreme</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <meta name="theme-color" content="#0b0820">
     <link rel="stylesheet" href="style.css">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.3.0/css/all.min.css">
     <script src="script.js" defer></script>
   </head>
   <body>
- 
     <div class="wrapper">
-      <div class="game-details">
-        <span class="score">Score: 0</span>
-        <span class="high-score">High Score: 0</span>
+      <header class="top">
+        <a class="home" href="../" aria-label="Back to all games">←</a>
+        <div class="stats">
+          <span class="pill">🍎 <b id="score">0</b></span>
+          <span class="pill">⭐ Lv <b id="level">1</b></span>
+          <span class="pill">🏆 <b id="best">0</b></span>
+        </div>
+        <button class="home" id="pauseBtn" aria-label="Pause">⏸</button>
+      </header>
+
+      <div class="progress" aria-hidden="true"><i id="progress"></i></div>
+
+      <div class="board-wrap">
+        <canvas id="board" width="600" height="600" aria-label="Snake game board"></canvas>
+
+        <div class="overlay show" id="overlay">
+          <div class="panel">
+            <h1 id="ovTitle">🐍 Neon Snake</h1>
+            <p id="ovText">Eat food, grow long, level up! New walls appear as you climb levels. Golden apples = +5.</p>
+            <div class="opts">
+              <span class="lbl">Speed</span>
+              <div class="seg" id="diffSeg">
+                <button data-v="easy">🐢 Easy</button>
+                <button data-v="normal" class="on">🐍 Normal</button>
+                <button data-v="hard">⚡ Hard</button>
+              </div>
+              <span class="lbl">Edges</span>
+              <div class="seg" id="modeSeg">
+                <button data-v="walls" class="on">🧱 Walls</button>
+                <button data-v="wrap">🌀 Wrap</button>
+              </div>
+            </div>
+            <button class="go" id="startBtn">▶ Play</button>
+            <small class="hint">Arrows / WASD · Swipe on phone · Space = pause</small>
+          </div>
+        </div>
+        <div class="toast" id="toast"></div>
       </div>
-      <div class="play-board"></div>
-      <div class="controls">
-        <i data-key="ArrowLeft" class="fa-solid fa-arrow-left-long"></i>
-        <i data-key="ArrowUp" class="fa-solid fa-arrow-up-long"></i>
-        <i data-key="ArrowRight" class="fa-solid fa-arrow-right-long"></i>
-        <i data-key="ArrowDown" class="fa-solid fa-arrow-down-long"></i>
+
+      <div class="controls" aria-label="Direction buttons">
+        <button data-dir="up" class="up" aria-label="Up">▲</button>
+        <button data-dir="left" class="left" aria-label="Left">◀</button>
+        <button data-dir="down" class="down" aria-label="Down">▼</button>
+        <button data-dir="right" class="right" aria-label="Right">▶</button>
       </div>
     </div>
-
-  
-</body></html>
+  </body>
+</html>

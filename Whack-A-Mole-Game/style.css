@@ -1,108 +1,76 @@
-@import url("https://fonts.googleapis.com/css?family=Nunito");
-
-*,
-*:before,
-*:after {
-  -webkit-box-sizing: inherit;
-  -moz-box-sizing: inherit;
-  box-sizing: inherit;
-}
-
-html {
-  -moz-box-sizing: border-box;
-  -webkit-box-sizing: border-box;
-  box-sizing: border-box;
-  font-size: 10px;
-}
-
+* { margin: 0; padding: 0; box-sizing: border-box; }
+html, body { height: 100%; }
 body {
-  padding: 0;
-  margin: 0;
-  font-family: "Nunito", sans-serif;
-  background: #fff9e2;
-  text-align: center;
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  color: #fff;
+  background: radial-gradient(circle at 20% 0%, #65a30d 0%, transparent 45%),
+              radial-gradient(circle at 100% 100%, #f59e0b 0%, transparent 45%), #1a0f05;
+  min-height: 100vh; min-height: 100dvh;
+  display: flex; justify-content: center; align-items: center;
+  padding: max(10px, env(safe-area-inset-top)) 12px max(10px, env(safe-area-inset-bottom));
+  -webkit-tap-highlight-color: transparent;
+  user-select: none; -webkit-user-select: none;
+  overscroll-behavior: none;
 }
-
-h1 {
-  font-size: 4.5rem;
-  line-height: 1;
-  margin: 2rem 0 0 0;
-  color: #ff7660;
+button { font: inherit; color: inherit; border: 0; background: none; cursor: pointer; }
+.app { width: min(560px, 100%); display: flex; flex-direction: column; gap: 10px; position: relative; }
+.glass, .pill, .round, .panel {
+  background: rgba(255,255,255,.12); border: 1px solid rgba(255,255,255,.2);
+  backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
 }
-
-h2 {
-  font-size: 3rem;
-  color: #3b1010;
-  margin: 2rem;
-}
-
-.score {
-  background: #ffe5cf;
-  padding: 0 3rem;
-  line-height: 1;
-  -webkit-border-radius: 1rem;
-  -moz-border-radius: 1rem;
-  border-radius: 1rem;
-  color: #3b1010;
-}
+.top { display: flex; align-items: center; gap: 8px; }
+.stats { flex: 1; display: flex; justify-content: center; gap: 6px; }
+.pill { padding: 7px 12px; border-radius: 999px; white-space: nowrap; font-size: .95rem; }
+.round { width: 40px; height: 40px; border-radius: 50%; display: grid; place-items: center; font-size: 1.1rem; text-decoration: none; color: #fff; flex: none; }
+.timebar { height: 8px; border-radius: 999px; background: rgba(255,255,255,.15); overflow: hidden; }
+.timebar i { display: block; height: 100%; width: 100%; background: linear-gradient(90deg, #4ade80, #facc15, #f97316); transform-origin: left; transition: transform .1s linear; }
+.sub { display: flex; justify-content: space-between; font-size: .85rem; opacity: .9; padding: 0 4px; }
+#combo { font-weight: 700; color: #fde047; transition: transform .15s; }
+#combo.bump { transform: scale(1.3); }
 
 .game {
-  width: 600px;
-  height: 400px;
-  display: -webkit-box;
-  display: -webkit-flex;
-  display: flex;
-  flex-wrap: wrap;
-  margin: 0 auto;
+  display: grid; grid-template-columns: repeat(3, 1fr); gap: clamp(8px, 3vw, 16px);
+  padding: clamp(10px, 3vw, 18px); border-radius: 26px;
+  background: linear-gradient(180deg, rgba(132, 204, 22, .35), rgba(77, 124, 15, .35));
+  border: 1px solid rgba(255,255,255,.2);
+  cursor: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='44' height='44'%3E%3Ctext y='36' font-size='36'%3E🔨%3C/text%3E%3C/svg%3E") 10 10, pointer;
+  touch-action: manipulation;
 }
-
 .hole {
-  flex: 1 0 33.33%;
-  overflow: hidden;
-  position: relative;
+  position: relative; aspect-ratio: 1; border-radius: 50%; overflow: hidden;
+  background: radial-gradient(ellipse at 50% 70%, #2b1606 0 45%, #4a2a0e 46% 60%, transparent 61%);
 }
+.hole .mole {
+  position: absolute; left: 50%; bottom: 16%; width: 70%; height: 70%;
+  display: grid; place-items: center; font-size: clamp(2.2rem, 11vw, 3.8rem);
+  transform: translate(-50%, 110%); transition: transform .14s ease-out;
+  pointer-events: none;
+  filter: drop-shadow(0 6px 6px rgba(0,0,0,.4));
+}
+.hole.up .mole { transform: translate(-50%, 0); }
+.hole::after { /* dirt lip in front of the mole */
+  content: ""; position: absolute; left: 6%; right: 6%; bottom: 2%; height: 26%; border-radius: 50%;
+  background: radial-gradient(ellipse at 50% 30%, #7c4a1e, #3b2108); z-index: 2; pointer-events: none;
+}
+.hole.hit .mole { animation: squash .25s ease; }
+@keyframes squash { 50% { transform: translate(-50%, 10%) scale(1.2, .7); } }
+.hole.bad { animation: shake .3s; }
+@keyframes shake { 25% { transform: translateX(-6px); } 75% { transform: translateX(6px); } }
+.legend { text-align: center; font-size: .85rem; opacity: .85; }
 
-.hole:after {
-  display: block;
-  background: url("https://s3-us-west-2.amazonaws.com/s.cdpn.io/1159990/dirt.svg")
-    bottom center no-repeat;
-  background-size: contain;
-  content: "";
-  width: 100%;
-  height: 70px;
-  position: absolute;
-  z-index: 2;
-  bottom: -30px;
-}
+.overlay { position: fixed; inset: 0; display: none; place-items: center; padding: 16px; z-index: 10;
+  background: rgba(20, 10, 0, .45); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); }
+.overlay.show { display: grid; }
+.panel { width: min(380px, 100%); border-radius: 24px; padding: 22px; text-align: center; background: rgba(255,255,255,.14); }
+.panel h1 { font-size: 1.7rem; margin-bottom: 8px; }
+.panel p { opacity: .85; line-height: 1.45; margin-bottom: 16px; font-size: .95rem; }
+.go, .ghost { width: 100%; padding: 13px; border-radius: 999px; font-weight: 700; font-size: 1.05rem; transition: transform .15s; }
+.go { background: linear-gradient(135deg, #f59e0b, #ef4444); box-shadow: 0 8px 24px rgba(239,68,68,.4); }
+.ghost { margin-top: 8px; background: rgba(255,255,255,.12); font-weight: 600; font-size: .95rem; }
+.go:active, .ghost:active { transform: scale(.96); }
 
-.mole {
-  background: url("https://s3-us-west-2.amazonaws.com/s.cdpn.io/1159990/mole.svg")
-    bottom center no-repeat;
-  background-size: 60%;
-  position: absolute;
-  top: 100%;
-  width: 100%;
-  height: 100%;
-  transition: all 0.4s;
-}
+.pop { position: fixed; pointer-events: none; font-weight: 800; font-size: 1.3rem; z-index: 5; }
+.float { position: fixed; pointer-events: none; font-weight: 800; font-size: 1.2rem; z-index: 6; text-shadow: 0 2px 6px rgba(0,0,0,.5); animation: up .7s ease-out forwards; }
+@keyframes up { to { transform: translateY(-50px); opacity: 0; } }
 
-.hole.up .mole {
-  top: 0;
-}
-
-#start {
-  font-family: "Nunito", sans-serif;
-  display: inline-block;
-  text-decoration: none;
-  border: 0;
-  background: #3b1010;
-  color: #fff;
-  font-size: 2rem;
-  padding: 1rem 2rem;
-  cursor: pointer;
-  margin: 1rem;
-}
-
-#start:hover {
-  opacity: 0.8;
-}
+@media (max-width: 380px) { .pill { padding: 6px 8px; font-size: .85rem; } }
